@@ -173,28 +173,28 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
 .tl-row { border-top: 1px solid var(--gray-20); min-height: 84px; }
 .tl-row .rowlabel { padding: 10px 12px 10px 0; font-size: 13px; font-weight: 600; line-height: 18px; }
 .rowlabel span { display: block; font-weight: 400; font-size: 12px; color: var(--gray-60); }
-.tl-row .track { position: relative; }
-.bar { position: absolute; height: 28px; border-radius: 8px; font-size: 12px; font-weight: 600; line-height: 28px; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bar.wave { background: var(--blue-soft); color: var(--blue-dark); border: 1px solid #bcd0ff; line-height: 26px; top: 10px; }
-.bar.impl { background: var(--gray-20); color: var(--gray-90); top: 46px; padding: 0 4px; border-radius: 8px 0 0 8px; }
-.bar.exp-ok { background: var(--blue); color: #fff; top: 46px; border-radius: 0 8px 8px 0; }
-.bar.exp-late { top: 46px; border-radius: 0 8px 8px 0; color: var(--red); border: 1.5px solid var(--red);
-  background: repeating-linear-gradient(135deg, #fdecec 0 6px, #f8c9cb 6px 12px); line-height: 25px; }
-.bar.exp-ok.alone, .bar.exp-late.alone { border-radius: 8px; }
-.bar.clip-r { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.barlabel { position: absolute; top: 46px; height: 28px; line-height: 28px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.tl-row .track { position: relative; z-index: 1; }
+.seg { position: absolute; height: 28px; font-size: 12px; font-weight: 600; line-height: 28px; padding: 0 8px; white-space: nowrap; overflow: hidden; }
+.seg.wave { top: 10px; background: var(--blue-soft); color: var(--blue-dark); border: 1px solid #bcd0ff; line-height: 26px; }
+.seg.impl-ok { top: 46px; background: #a9c3fb; }
+.seg.run-ok { top: 46px; background: var(--blue); color: #fff; }
+.seg.impl-late, .seg.run-late { top: 46px; color: var(--red); border-top: 1.5px solid var(--red); border-bottom: 1.5px solid var(--red); line-height: 25px; }
+.seg.impl-late { background: repeating-linear-gradient(135deg, #fff6f6 0 6px, #fbe0e1 6px 12px); }
+.seg.run-late { background: repeating-linear-gradient(135deg, #fdecec 0 6px, #f8c9cb 6px 12px); }
+.barlabel { position: absolute; display: flex; align-items: center; min-height: 28px; font-size: 12px; font-weight: 600; line-height: 14px; }
 .barlabel.late { color: var(--red); }
+.barlabel { color: var(--blue-dark); }
 .barlabel.na { color: var(--gray-60); font-weight: 500; }
 .poc-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--ink-dark); z-index: 3; pointer-events: none; }
 .poc-flag { position: absolute; top: -22px; transform: translateX(-50%); background: var(--ink-dark); color: #fff; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
 .plot { position: absolute; left: 150px; right: 16px; top: 0; bottom: 0; pointer-events: none; }
-.gridline { position: absolute; top: 44px; bottom: 0; border-left: 1px dashed var(--gray-20); }
-.post-poc { position: absolute; top: 44px; bottom: 0; right: 0; background: repeating-linear-gradient(135deg, rgba(0,0,0,.025) 0 8px, rgba(0,0,0,0) 8px 16px); }
+.gridline { z-index: 0; position: absolute; top: 44px; bottom: 0; border-left: 1px dashed var(--gray-20); }
+.post-poc { z-index: 0; position: absolute; top: 44px; bottom: 0; right: 0; background: repeating-linear-gradient(135deg, rgba(0,0,0,.025) 0 8px, rgba(0,0,0,0) 8px 16px); }
 
 .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; font-size: 12px; color: var(--gray-90); }
 .legend i { display: inline-block; width: 22px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 6px; }
 .legend .l-wave { background: var(--blue-soft); border: 1px solid #bcd0ff; }
-.legend .l-impl { background: var(--gray-20); }
+.legend .l-impl { background: #a9c3fb; }
 .legend .l-ok { background: var(--blue); }
 .legend .l-late { border: 1.5px solid var(--red); background: repeating-linear-gradient(135deg, #fdecec 0 4px, #f8c9cb 4px 8px); }
 .legend .l-poc { width: 0; border-left: 2px solid var(--ink-dark); height: 14px; border-radius: 0; margin-right: 8px; }
@@ -274,7 +274,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
           <div class="label">Wave iteration cycle</div>
           <div class="value" id="t-cycle">&ndash;</div>
           <div class="sub" id="t-cycle-sub"></div>
-          <p class="hint">PoC length split evenly across the iterations, rounded up to whole weeks. Iteration k starts at (k &minus; 1) &times; cycle.</p>
+          <p class="hint">PoC length in days split evenly across the iterations, rounded up to a whole day. Iteration k starts at (k &minus; 1) &times; cycle.</p>
           <p class="fine" id="t-cycle-formula"></p>
         </div>
         <div class="tile">
@@ -307,13 +307,13 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
 
       <div class="card card-white">
         <h2 class="card-title">PoC timeline</h2>
-        <p class="card-sub">Each Wave iteration, its implementation lag and its experiment run. Experiments can overlap the next iteration.</p>
+        <p class="card-sub">Per iteration: the Wave Investigation, then experiment implementation and run time. Experiments can overlap the next iteration.</p>
         <div class="tl-scroll"><div class="tl" id="timeline"></div></div>
         <div class="legend">
-          <span><i class="l-wave"></i>Wave analysis cycle</span>
-          <span><i class="l-impl"></i>Implementation lag</span>
-          <span><i class="l-ok"></i>Experiment (finishes in PoC)</span>
-          <span><i class="l-late"></i>Experiment (runs past PoC end)</span>
+          <span><i class="l-wave"></i>Wave Investigation</span>
+          <span><i class="l-impl"></i>Experiment implementation</span>
+          <span><i class="l-ok"></i>Experiment run (finishes in PoC)</span>
+          <span><i class="l-late"></i>Implementation / run past PoC end</span>
           <span><i class="l-poc"></i>PoC end</span>
         </div>
         <p class="tl-note" id="tl-note"></p>
@@ -402,8 +402,9 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
     var r = {};
     var N = v.iterations;
     r.pocDays = v.pocWeeks * 7;
-    r.cycleWeeks = Math.ceil(v.pocWeeks / N);
-    r.cycleDays = r.cycleWeeks * 7;
+    r.cycleDays = Math.ceil((v.pocWeeks * 7) / N);
+    r.cycleWeeks = r.cycleDays / 7;
+    r.cycleWhole = r.cycleDays % 7 === 0;
 
     r.perCycleOpps = v.opps;
     r.perCycleAccepted = Math.ceil((v.opps * v.accPct) / 100);
@@ -528,9 +529,14 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
     el("h-all").innerHTML = pct(r.upliftAll) + "<small>%</small>";
     el("h-all-expl").textContent = "Upper bound if all " + T + " planned " + plural(T, "experiment") + " could finish in time (about " + nf(r.expectedWinsAll, 1) + " expected " + plural(r.expectedWinsAll === 1 ? 1 : 2, "win") + ", key metric " + nf(v.baseline * (1 + r.upliftAll / 100), 2) + "%).";
 
-    el("t-cycle").innerHTML = r.cycleWeeks + " <small>" + plural(r.cycleWeeks, "week") + "</small>";
-    el("t-cycle-sub").textContent = "= " + nf(r.cycleDays) + " days";
-    el("t-cycle-formula").innerHTML = "<code>ceil(" + v.pocWeeks + " / " + N + ")</code> = " + r.cycleWeeks + " wk. Formula: ceil(PoC weeks / iterations).";
+    if (r.cycleWhole) {
+      el("t-cycle").innerHTML = r.cycleWeeks + " <small>" + plural(r.cycleWeeks, "week") + "</small>";
+      el("t-cycle-sub").textContent = "= " + nf(r.cycleDays) + " days";
+    } else {
+      el("t-cycle").innerHTML = nf(r.cycleDays) + " <small>" + plural(r.cycleDays, "day") + "</small>";
+      el("t-cycle-sub").textContent = "(~" + nf(r.cycleWeeks, 1) + " weeks)";
+    }
+    el("t-cycle-formula").innerHTML = "<code>ceil(" + v.pocWeeks + " \u00d7 7 / " + N + ")</code> = " + nf(r.cycleDays) + " days. Formula: ceil(PoC weeks \u00d7 7 / iterations).";
 
     el("t-exp").innerHTML = nf(T) + " <small>" + plural(T, "experiment") + "</small>";
     var sub = el("t-exp-sub");
@@ -567,7 +573,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
       '<div class="fstep"><div class="n">' + nf(r.perCycleAccepted) + '</div><div class="t">Accepted</div><div class="d">round up(' + nf(r.perCycleOpps) + ' \u00d7 ' + v.accPct + '%)</div></div>' +
       '<div class="farrow">&rarr;</div>' +
       '<div class="fstep"><div class="n">' + nf(r.perCycleExperiments) + '</div><div class="t">Experiments</div><div class="d">round up(' + nf(r.perCycleAccepted) + ' \u00d7 ' + v.expPct + '%)</div></div>' +
-      '<div class="farrow">&times;</div>' +
+      '<div class="farrow">=</div>' +
       '<div class="fmult"><div class="n">' + nf(r.totalExperiments) + '</div><div class="t">Total over ' + N + ' ' + plural(N, "iteration") + '</div><div class="d">' + r.perCycleExperiments + ' \u00d7 ' + N + '</div></div>';
   }
 
@@ -655,41 +661,72 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
     h += "</div></div>";
 
     var rows = "";
+    var CH = 1.15;
+    var BASE = "Experiment implementation + run time";
     r.iters.forEach(function (it) {
-      var label = '<div class="rowlabel">Iteration ' + it.index + "<span>Starts " + dayLabel(it.start) + " &middot; " + r.perCycleExperiments + " " + plural(r.perCycleExperiments, "experiment") + "</span></div>";
+      var label = '<div class="rowlabel">Iteration ' + it.index + "</div>";
       var track = '<div class="track">';
 
-      function bar(cls, s, e, text, title) {
-        if (s >= domain) return "";
-        var clipped = e > domain;
-        var l = p(s), wd = p(Math.min(e, domain)) - l;
-        return '<div class="bar ' + cls + (clipped ? " clip-r" : "") + '" style="left:' + l + "%;width:" + Math.max(wd, 0.4) + '%" title="' + esc(title) + '">' + (wd > text.length * 1.2 + 2 ? esc(text) : "") + "</div>";
+      function outside(text, cls, top, s, e) {
+        var l = p(s), rt = p(e);
+        var need = text.length * CH + 3;
+        var rightRoom = 100 - rt, leftRoom = l;
+        var useRight = rightRoom >= need || (leftRoom < need && rightRoom >= leftRoom);
+        var room = Math.max(1, (useRight ? rightRoom : leftRoom) - 2);
+        var pos = useRight ? "left:calc(" + rt + "% + 10px)" : "right:calc(" + (100 - l) + "% + 10px);text-align:right";
+        return '<div class="barlabel ' + cls + '" style="top:' + top + "px;" + pos + ";max-width:calc(" + room + '% - 10px)">' + esc(text) + "</div>";
       }
 
-      track += bar("wave", it.start, it.waveEnd, "Wave analysis \u00b7 " + r.cycleWeeks + " wk", "Wave analysis cycle: " + dayLabel(it.start) + " to " + dayLabel(it.waveEnd));
-      if (it.start >= domain) track += '<div class="barlabel na" style="top:14px;right:0">Starts ' + dayLabel(it.start) + " (beyond chart)</div>";
-
-      if (v.implDays > 0 && r.perCycleExperiments > 0) track += bar("impl", it.expStart - v.implDays, it.expStart, v.implDays + "d", "Implementation: " + v.implDays + " days (" + dayLabel(it.expStart - v.implDays) + " to " + dayLabel(it.expStart) + ")");
+      var waveText = "Wave Investigation";
+      var waveTitle = "Wave Investigation: " + dayLabel(it.start) + " to " + dayLabel(it.waveEnd);
+      if (it.start >= domain) {
+        track += '<div class="barlabel na" style="top:10px;right:0">' + waveText + " starts " + dayLabel(it.start) + " (beyond chart)</div>";
+      } else {
+        var wl = p(it.start), ww = p(Math.min(it.waveEnd, domain)) - wl;
+        var wfits = ww > waveText.length * CH + 2;
+        track += '<div class="seg wave" style="left:' + wl + "%;width:" + Math.max(ww, 0.4) + "%;border-radius:8px" + (it.waveEnd > domain ? ";border-top-right-radius:0;border-bottom-right-radius:0" : "") + '" title="' + esc(waveTitle) + '">' + (wfits ? waveText : "") + "</div>";
+        if (!wfits) track += outside(waveText, "", 10, it.start, Math.min(it.waveEnd, domain));
+      }
 
       if (r.perCycleExperiments === 0) {
         track += '<div class="barlabel na" style="top:46px;left:' + p(it.start) + '%">No experiments this cycle</div>';
-      } else if (it.expEnd == null) {
-        track += '<div class="barlabel na" style="top:46px;left:' + p(it.expStart) + '%">Duration unknown</div>';
+      } else if (it.start >= domain) {
+        track += '<div class="barlabel na" style="top:46px;right:0">' + BASE + " starts " + dayLabel(it.start) + " (beyond chart)</div>";
       } else {
-        var late = !it.done;
-        var cls = (late ? "exp-late" : "exp-ok") + (v.implDays > 0 ? "" : " alone");
-        var title = "Experiment run: " + dayLabel(it.expStart) + " to " + dayLabel(it.expEnd) + (late ? " (after PoC end, day " + pocD + ")" : "");
-        var wd = p(Math.min(it.expEnd, domain)) - p(it.expStart);
-        var inside = late ? "Ends " + dayLabel(it.expEnd) + " \u00b7 past PoC end" : "Day " + it.expStart + " \u2192 " + it.expEnd;
-        track += bar(cls, it.expStart, it.expEnd, inside, title);
-        if (it.expStart < domain && wd <= inside.length * 1.2 + 2) {
-          var endPct = p(Math.min(it.expEnd, domain));
-          var rightSpace = 100 - endPct;
-          var txt = late ? "Ends " + dayLabel(it.expEnd) + " \u00b7 past PoC" : "Day " + it.expStart + " \u2192 " + it.expEnd;
-          if (rightSpace > 24) track += '<div class="barlabel' + (late ? " late" : "") + '" style="left:calc(' + endPct + '% + 8px)">' + txt + "</div>";
-          else track += '<div class="barlabel' + (late ? " late" : "") + '" style="right:calc(' + (100 - p(v.implDays > 0 ? it.start : it.expStart)) + '% + 8px)">' + txt + "</div>";
+        var pieces = [];
+        function add(kind, s0, e0) {
+          if (e0 <= s0) return;
+          if (s0 < pocD && e0 > pocD) { pieces.push({ k: kind + "-ok", s: s0, e: pocD }); pieces.push({ k: kind + "-late", s: pocD, e: e0 }); }
+          else pieces.push({ k: kind + (s0 >= pocD ? "-late" : "-ok"), s: s0, e: e0 });
         }
-        if (it.expStart >= domain) track += '<div class="barlabel late" style="right:0">Experiment starts ' + dayLabel(it.expStart) + " (beyond chart)</div>";
+        if (v.implDays > 0) add("impl", it.start, it.expStart);
+        var runEnd = it.expEnd == null ? null : it.expEnd;
+        if (runEnd != null) add("run", it.expStart, runEnd);
+        pieces = pieces.filter(function (x) { return x.s < domain; });
+        var lastIdx = pieces.length - 1, best = null, bestW = -1;
+        var late = it.expEnd != null && !it.done;
+        pieces.forEach(function (x, i) {
+          var l = p(x.s), wd = p(Math.min(x.e, domain)) - l;
+          x.w = wd;
+          if (x.k.indexOf("run") === 0 && wd > bestW) { best = i; bestW = wd; }
+          var rad = (i === 0 ? "8px" : "0") + " " + (i === lastIdx && x.e <= domain ? "8px" : "0") + " " + (i === lastIdx && x.e <= domain ? "8px" : "0") + " " + (i === 0 ? "8px" : "0");
+          x.html = function (txt) {
+            var title = BASE + ": " + dayLabel(it.start) + " to " + (it.expEnd == null ? "?" : dayLabel(it.expEnd)) + " (implementation " + v.implDays + " d, then run " + (r.durationDays == null ? "?" : r.durationDays + " d") + ")" + (late ? ". Ends after PoC end (day " + nf(pocD) + ")" : "");
+            return '<div class="seg ' + x.k + '" style="left:' + l + "%;width:" + Math.max(wd, 0.4) + "%;border-radius:" + rad + '" title="' + esc(title) + '">' + (txt ? esc(txt) : "") + "</div>";
+          };
+        });
+        var fitsInside = best != null && bestW > BASE.length * CH + 2;
+        pieces.forEach(function (x, i) { track += x.html(fitsInside && i === best ? BASE : ""); });
+        if (it.expEnd == null) {
+          track += '<div class="barlabel na" style="top:46px;left:calc(' + p(it.expStart) + '% + 10px)">' + BASE + " (duration unknown)</div>";
+        } else if (!fitsInside && pieces.length) {
+          var bs = pieces[0].s, be = Math.min(it.expEnd, domain);
+          var full = BASE + (late ? " \u00b7 ends " + dayLabel(it.expEnd) + ", past PoC" : "");
+          var rightRoom = 100 - p(be), leftRoom = p(bs);
+          var room = Math.max(rightRoom, leftRoom);
+          var txt = full.length * CH + 3 <= room ? full : BASE;
+          track += outside(txt, late ? "late" : "", 46, bs, be);
+        }
       }
       track += "</div>";
       rows += '<div class="tl-row">' + label + track + "</div>";
