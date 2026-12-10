@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wave PoC impact calculator</title>
+<meta name="description" content="Estimate realistic metric impact from an Amplitude Wave proof-of-concept.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue: #0052f2;
+  --blue-dark: #003fcc;
+  --blue-soft: #e6eeff;
+  --ink: #000;
+  --ink-dark: #1a1f23;
+  --gray-10: #f2f4f8;
+  --gray-20: #d5d9e0;
+  --gray-30: #b9bfc7;
+  --gray-50: #868d95;
+  --gray-60: #697077;
+  --gray-90: #262a2e;
+  --red: #e5484d;
+  --red-soft: #fdecec;
+  --orange: #f76b15;
+  --orange-soft: #fff1e6;
+  --green: #1f8151;
+  --green-soft: #e8f5ee;
+  --font: "Gellix", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --radius-card: 20px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink);
+  background: #fff;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3, p { margin: 0; }
+
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
+
+.topbar { border-bottom: 1px solid var(--gray-20); }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; letter-spacing: -.2px; }
+.brand-mark { width: 26px; height: 26px; border-radius: 8px; background: var(--blue); position: relative; overflow: hidden; }
+.brand-mark::before, .brand-mark::after { content: ""; position: absolute; left: -20%; width: 140%; height: 10px; border-radius: 50%; border: 2.5px solid #fff; }
+.brand-mark::before { top: 4px; }
+.brand-mark::after { top: 13px; opacity: .7; }
+.brand span { color: var(--gray-60); font-weight: 500; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid transparent;
+  font: 600 16px/1 var(--font); cursor: pointer; white-space: nowrap;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.btn-dark { background: #000; color: #fff; }
+.btn-dark:hover { background: #2b2b2b; text-decoration: none; }
+.btn-outline { background: #fff; color: #000; border-color: var(--gray-20); }
+.btn-outline:hover { border-color: #000; }
+.btn-sm { height: 36px; padding: 0 16px; font-size: 14px; }
+
+.hero { padding: 56px 0 36px; }
+.eyebrow { font-size: 14px; font-weight: 600; color: var(--blue); letter-spacing: .02em; margin-bottom: 12px; }
+.hero h1 { font-size: 48px; line-height: 56px; letter-spacing: -.5px; font-weight: 600; max-width: 820px; }
+.hero p { margin-top: 16px; font-size: 18px; line-height: 28px; color: var(--gray-60); max-width: 760px; }
+
+.layout { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 32px; align-items: start; padding-bottom: 80px; }
+
+.card { min-width: 0; background: var(--gray-10); border-radius: var(--radius-card); padding: 24px; }
+.card-white { background: #fff; border: 1px solid var(--gray-20); }
+.card-title { font-size: 20px; font-weight: 600; letter-spacing: -.2px; line-height: 28px; }
+.card-sub { font-size: 14px; color: var(--gray-60); margin-top: 2px; }
+
+.inputs { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; padding: 24px 24px 28px; }
+.inputs-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.group { margin-top: 24px; }
+.group-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--gray-60); padding-bottom: 8px; border-bottom: 1px solid var(--gray-20); margin-bottom: 4px; }
+.field { padding: 14px 0 6px; }
+.field-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.field label { font-size: 14px; font-weight: 600; }
+.readout { font-size: 14px; font-weight: 600; color: var(--blue); font-variant-numeric: tabular-nums; }
+.control { position: relative; }
+.control input[type=number] {
+  width: 100%; height: 44px; padding: 0 78px 0 14px; border: 1px solid var(--gray-20); border-radius: 12px;
+  font: 500 16px var(--font); background: #fff; color: #000; outline: none;
+  transition: border-color .15s, box-shadow .15s; -moz-appearance: textfield;
+}
+.control input[type=number]::-webkit-inner-spin-button { opacity: 1; }
+.control input[type=number]:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,82,242,.15); }
+.field.invalid input[type=number] { border-color: var(--red); }
+.unit { position: absolute; right: 34px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--gray-50); pointer-events: none; }
+.help { font-size: 13px; line-height: 18px; color: var(--gray-60); margin-top: 6px; }
+.help a { font-weight: 500; white-space: nowrap; }
+.field-err { display: none; font-size: 12px; color: var(--red); margin-top: 4px; font-weight: 500; }
+.field.invalid .field-err { display: block; }
+
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; background: transparent; margin: 0; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--blue) var(--fill, 0%), var(--gray-20) var(--fill, 0%)); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--gray-20); }
+input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--blue); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 2px solid var(--blue); margin-top: -7px; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid var(--blue); }
+input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+
+.results { display: grid; gap: 24px; min-width: 0; }
+
+.headline { background: var(--ink-dark); color: #fff; border-radius: var(--radius-card); padding: 28px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; }
+.headline .label { font-size: 14px; font-weight: 600; color: var(--gray-30); }
+.headline .big { font-size: 64px; line-height: 72px; font-weight: 600; letter-spacing: -1.5px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.headline .big small { font-size: 28px; letter-spacing: 0; font-weight: 500; color: var(--gray-30); margin-left: 4px; }
+.headline .expl { font-size: 14px; line-height: 20px; color: var(--gray-30); margin-top: 10px; max-width: 460px; }
+.headline .alt { border-left: 1px solid rgba(255,255,255,.16); padding-left: 28px; display: flex; flex-direction: column; justify-content: center; }
+.headline .alt .num { font-size: 36px; line-height: 44px; font-weight: 600; letter-spacing: -.5px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.headline .alt .num small { font-size: 18px; color: var(--gray-30); font-weight: 500; }
+.headline .metric { margin-top: 14px; display: inline-flex; gap: 8px; align-items: center; font-size: 14px; background: rgba(255,255,255,.08); padding: 6px 12px; border-radius: 999px; width: fit-content; }
+.headline .metric b { font-weight: 600; }
+
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.tile { background: var(--gray-10); border-radius: var(--radius-card); padding: 22px; display: flex; flex-direction: column; }
+.tile .label { font-size: 14px; font-weight: 600; color: var(--gray-60); }
+.tile .value { font-size: 36px; line-height: 44px; font-weight: 600; letter-spacing: -.5px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.tile .value small { font-size: 16px; font-weight: 500; color: var(--gray-60); letter-spacing: 0; }
+.tile .sub { font-size: 14px; font-weight: 500; margin-top: 2px; color: var(--ink-dark); }
+.tile .sub.bad { color: var(--red); }
+.tile .sub.good { color: var(--green); }
+.tile .hint { font-size: 13px; line-height: 18px; color: var(--gray-60); margin-top: 12px; }
+.tile .fine { font-size: 12px; line-height: 17px; color: var(--gray-50); margin-top: auto; padding-top: 10px; }
+.hint code, .help code { font: 500 12px/1 ui-monospace, "SF Mono", Menlo, monospace; background: rgba(0,0,0,.06); padding: 2px 5px; border-radius: 5px; }
+
+.funnel { display: flex; align-items: stretch; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.fstep { flex: 1 1 140px; background: #fff; border: 1px solid var(--gray-20); border-radius: 14px; padding: 14px 16px; min-width: 130px; }
+.fstep .n { font-size: 32px; line-height: 38px; font-weight: 600; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.fstep .t { font-size: 13px; font-weight: 600; }
+.fstep .d { font-size: 12px; color: var(--gray-60); line-height: 16px; margin-top: 2px; }
+.farrow { align-self: center; color: var(--gray-50); font-size: 20px; flex: 0 0 auto; }
+.fmult { flex: 1 1 140px; background: var(--blue-soft); border: 1px solid #c7d8ff; border-radius: 14px; padding: 14px 16px; min-width: 130px; }
+.fmult .n { font-size: 32px; line-height: 38px; font-weight: 600; letter-spacing: -.5px; color: var(--blue-dark); font-variant-numeric: tabular-nums; }
+.fmult .t { font-size: 13px; font-weight: 600; color: var(--blue-dark); }
+.fmult .d { font-size: 12px; color: var(--gray-60); line-height: 16px; margin-top: 2px; }
+
+.warnings { display: grid; gap: 10px; margin-top: 14px; }
+.warn { display: flex; gap: 12px; padding: 14px 16px; border-radius: 14px; border: 1px solid; font-size: 14px; line-height: 20px; }
+.warn .ico { flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff; margin-top: 1px; }
+.warn b { font-weight: 600; }
+.warn.danger { background: var(--red-soft); border-color: #f6c4c6; }
+.warn.danger .ico { background: var(--red); }
+.warn.warning { background: var(--orange-soft); border-color: #fbd3b3; }
+.warn.warning .ico { background: var(--orange); }
+.warn.info { background: var(--blue-soft); border-color: #c7d8ff; }
+.warn.info .ico { background: var(--blue); }
+.warn.ok { background: var(--green-soft); border-color: #bfe3cf; }
+.warn.ok .ico { background: var(--green); }
+.warn .sm { color: var(--gray-60); display: block; margin-top: 2px; font-size: 13px; }
+
+.tl-scroll { overflow-x: auto; margin-top: 16px; padding-bottom: 4px; }
+.tl { min-width: 720px; position: relative; padding-right: 16px; }
+.tl-axis, .tl-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); }
+.tl-axis { height: 44px; }
+.tl-axis .track { position: relative; }
+.tick-label { position: absolute; top: 26px; transform: translateX(-50%); font-size: 11px; color: var(--gray-60); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tick-label.first { transform: none; }
+.axis-label { font-size: 11px; font-weight: 600; color: var(--gray-60); padding-top: 26px; text-transform: uppercase; letter-spacing: .06em; }
+.tick-label { z-index: 1; background: #fff; padding: 0 2px; }
+.tl-row { border-top: 1px solid var(--gray-20); min-height: 84px; }
+.tl-row .rowlabel { padding: 10px 12px 10px 0; font-size: 13px; font-weight: 600; line-height: 18px; }
+.rowlabel span { display: block; font-weight: 400; font-size: 12px; color: var(--gray-60); }
+.tl-row .track { position: relative; }
+.bar { position: absolute; height: 28px; border-radius: 8px; font-size: 12px; font-weight: 600; line-height: 28px; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar.wave { background: var(--blue-soft); color: var(--blue-dark); border: 1px solid #bcd0ff; line-height: 26px; top: 10px; }
+.bar.impl { background: var(--gray-20); color: var(--gray-90); top: 46px; padding: 0 4px; border-radius: 8px 0 0 8px; }
+.bar.exp-ok { background: var(--blue); color: #fff; top: 46px; border-radius: 0 8px 8px 0; }
+.bar.exp-late { top: 46px; border-radius: 0 8px 8px 0; color: var(--red); border: 1.5px solid var(--red);
+  background: repeating-linear-gradient(135deg, #fdecec 0 6px, #f8c9cb 6px 12px); line-height: 25px; }
+.bar.exp-ok.alone, .bar.exp-late.alone { border-radius: 8px; }
+.bar.clip-r { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.barlabel { position: absolute; top: 46px; height: 28px; line-height: 28px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.barlabel.late { color: var(--red); }
+.barlabel.na { color: var(--gray-60); font-weight: 500; }
+.poc-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--ink-dark); z-index: 3; pointer-events: none; }
+.poc-flag { position: absolute; top: -22px; transform: translateX(-50%); background: var(--ink-dark); color: #fff; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.plot { position: absolute; left: 150px; right: 16px; top: 0; bottom: 0; pointer-events: none; }
+.gridline { position: absolute; top: 44px; bottom: 0; border-left: 1px dashed var(--gray-20); }
+.post-poc { position: absolute; top: 44px; bottom: 0; right: 0; background: repeating-linear-gradient(135deg, rgba(0,0,0,.025) 0 8px, rgba(0,0,0,0) 8px 16px); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; font-size: 12px; color: var(--gray-90); }
+.legend i { display: inline-block; width: 22px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 6px; }
+.legend .l-wave { background: var(--blue-soft); border: 1px solid #bcd0ff; }
+.legend .l-impl { background: var(--gray-20); }
+.legend .l-ok { background: var(--blue); }
+.legend .l-late { border: 1.5px solid var(--red); background: repeating-linear-gradient(135deg, #fdecec 0 4px, #f8c9cb 4px 8px); }
+.legend .l-poc { width: 0; border-left: 2px solid var(--ink-dark); height: 14px; border-radius: 0; margin-right: 8px; }
+.tl-note { font-size: 12px; color: var(--gray-60); margin-top: 8px; }
+
+.footer { border-top: 1px solid var(--gray-20); padding: 28px 0 48px; font-size: 13px; color: var(--gray-60); }
+.footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+@media (max-width: 1180px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .inputs { position: static; max-height: none; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .wrap { padding: 0 16px; }
+  .hero { padding: 36px 0 24px; }
+  .hero h1 { font-size: 34px; line-height: 40px; }
+  .hero p { font-size: 16px; line-height: 24px; }
+  .headline { grid-template-columns: 1fr; padding: 22px; }
+  .headline .alt { border-left: 0; padding-left: 0; border-top: 1px solid rgba(255,255,255,.16); padding-top: 20px; }
+  .headline .big { font-size: 48px; line-height: 56px; }
+  .tiles { grid-template-columns: 1fr; }
+  .card { padding: 18px; }
+  .farrow { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><div class="brand-mark" aria-hidden="true"></div>Amplitude <span>Wave</span></div>
+    <a class="btn btn-dark btn-sm" href="https://amplitude.com/wave" target="_blank" rel="noopener">About Wave &rarr;</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">PoC planning</div>
+    <h1>What impact can a Wave proof-of-concept realistically deliver?</h1>
+    <p>Set your PoC length, funnel and traffic, and get a conservative estimate of how many experiments will finish in time and how much they could move your key metric.</p>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="layout">
+
+    <aside class="card inputs" aria-label="Inputs">
+      <div class="inputs-head">
+        <div>
+          <h2 class="card-title">Inputs</h2>
+          <p class="card-sub">Everything recalculates as you type.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" id="reset" type="button">Reset</button>
+      </div>
+      <div id="inputs"></div>
+    </aside>
+
+    <section class="results" aria-live="polite">
+
+      <div class="headline">
+        <div>
+          <div class="label">Expected uplift on your key metric, within the PoC</div>
+          <div class="big" id="h-main">&ndash;</div>
+          <p class="expl" id="h-expl"></p>
+          <div class="metric" id="h-metric"></div>
+        </div>
+        <div class="alt">
+          <div class="label">If all planned experiments complete</div>
+          <div class="num" id="h-all">&ndash;</div>
+          <p class="expl" id="h-all-expl"></p>
+        </div>
+      </div>
+
+      <div class="tiles">
+        <div class="tile">
+          <div class="label">Wave iteration cycle</div>
+          <div class="value" id="t-cycle">&ndash;</div>
+          <div class="sub" id="t-cycle-sub"></div>
+          <p class="hint">Time between Wave iterations, so the last one still lands inside the PoC.</p>
+          <p class="fine" id="t-cycle-formula"></p>
+        </div>
+        <div class="tile">
+          <div class="label">Experiments planned</div>
+          <div class="value" id="t-exp">&ndash;</div>
+          <div class="sub" id="t-exp-sub"></div>
+          <p class="hint">Experiments per cycle &times; number of Wave iterations.</p>
+          <p class="fine" id="t-exp-formula"></p>
+        </div>
+        <div class="tile">
+          <div class="label">Typical experiment duration</div>
+          <div class="value" id="t-dur">&ndash;</div>
+          <div class="sub" id="t-dur-sub"></div>
+          <p class="hint">Time to reach statistical significance at your traffic, rounded up to whole business cycles.</p>
+          <p class="fine" id="t-dur-fine"></p>
+        </div>
+      </div>
+
+      <div class="card card-white">
+        <h2 class="card-title">Per-cycle funnel</h2>
+        <p class="card-sub">What happens in each Wave iteration, from opportunity to running experiment.</p>
+        <div class="funnel" id="funnel"></div>
+      </div>
+
+      <div class="card card-white">
+        <h2 class="card-title">Warnings &amp; checks</h2>
+        <p class="card-sub">Will your experiments actually finish before the PoC ends?</p>
+        <div class="warnings" id="warnings"></div>
+      </div>
+
+      <div class="card card-white">
+        <h2 class="card-title">PoC timeline</h2>
+        <p class="card-sub">Each Wave iteration, its implementation lag and its experiment run. Experiments can overlap the next iteration.</p>
+        <div class="tl-scroll"><div class="tl" id="timeline"></div></div>
+        <div class="legend">
+          <span><i class="l-wave"></i>Wave analysis cycle</span>
+          <span><i class="l-impl"></i>Implementation lag</span>
+          <span><i class="l-ok"></i>Experiment (finishes in PoC)</span>
+          <span><i class="l-late"></i>Experiment (runs past PoC end)</span>
+          <span><i class="l-poc"></i>PoC end</span>
+        </div>
+        <p class="tl-note" id="tl-note"></p>
+      </div>
+
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>An estimation aid, not a forecast. Results depend heavily on your inputs.</span>
+    <span>Methodology and formulas are in the README.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var Z_ALPHA = 1.959964;
+  var Z_BETA = 0.841621;
+  var LINK_UPLIFT = "https://blog.analytics-toolkit.com/2018/analysis-of-115-a-b-tests-average-lift-statistical-power/";
+  var LINK_WIN = "https://dl.acm.org/doi/pdf/10.1145/3534678.3539160";
+
+  var GROUPS = [
+    { title: "PoC setup", fields: [
+      { id: "pocWeeks", label: "PoC length", unit: "weeks", def: 6, min: 1, max: 520, step: 1, int: true,
+        help: "Total duration of the proof-of-concept, from kickoff to readout." },
+      { id: "iterations", label: "Number of Wave iterations", unit: "", def: 3, min: 1, max: 100, step: 1, int: true,
+        help: "How many times Wave surfaces a fresh batch of opportunities during the PoC (minimum 1)." }
+    ]},
+    { title: "Opportunity funnel", fields: [
+      { id: "opps", label: "Opportunities uncovered per cycle", unit: "", def: 8, min: 0, max: 1000, step: 1, int: true,
+        help: "How many opportunities Wave surfaces in each iteration." },
+      { id: "accPct", label: "Opportunities accepted", slider: true, def: 30, min: 0, max: 100, step: 1,
+        help: "Share your team accepts to work on. Accepted = round up(opportunities \u00d7 %)." },
+      { id: "expPct", label: "Accepted opportunities run as experiments", slider: true, def: 50, min: 0, max: 100, step: 1,
+        help: "Share of accepted items implemented and tested. Experiments = round up(accepted \u00d7 %)." },
+      { id: "implDays", label: "Days to implement an experiment", unit: "days", def: 3, min: 0, max: 365, step: 1, int: true,
+        help: "Build and ship time between an iteration starting and its experiments going live." }
+    ]},
+    { title: "Traffic & metric", fields: [
+      { id: "weekly", label: "Weekly traffic through the app", unit: "users", def: 10000, min: 0, max: 1e9, step: 100, int: true,
+        help: "Users per week who reach the part of the product being tested." },
+      { id: "baseline", label: "Baseline conversion rate of key metric", unit: "%", def: 10, min: 0, max: 100, step: 0.1,
+        help: "Current conversion rate of the metric your experiments target." },
+      { id: "bizCycle", label: "Business cycle", unit: "days", def: 7, min: 1, max: 365, step: 1, int: true,
+        help: "Experiments run in whole multiples of this, to cover full weekly (or monthly) behaviour." }
+    ]},
+    { title: "Outcome assumptions", fields: [
+      { id: "uplift", label: "Expected uplift per winning experiment", unit: "% rel.", def: 4, min: 0, max: 1000, step: 0.1,
+        help: "Average relative lift on the primary metric of an experiment, also used as the detectable effect.",
+        link: LINK_UPLIFT, linkText: "Reference: 115 A/B tests" },
+      { id: "winRate", label: "Average win rate on experiments", slider: true, def: 20, min: 0, max: 100, step: 1,
+        help: "Share of experiments that produce a statistically significant win.",
+        link: LINK_WIN, linkText: "Reference: ACM KDD 2022" },
+      { id: "conservative", label: "Conservative factor", unit: "%", def: 50, min: 0, max: 100, step: 1, int: true,
+        help: "Haircut applied to the expected uplift to account for decay, overlap and novelty effects." }
+    ]}
+  ];
+
+  var FIELDS = [];
+  GROUPS.forEach(function (g) { g.fields.forEach(function (f) { FIELDS.push(f); }); });
+
+  function clampInfo(f, raw) {
+    var s = String(raw == null ? "" : raw).trim();
+    var n = s === "" ? NaN : Number(s);
+    if (!isFinite(n)) return { value: f.min, issue: "Enter a number. Using " + f.min + " for now." };
+    if (f.int) n = Math.round(n);
+    if (n < f.min) return { value: f.min, issue: "Minimum is " + f.min + ". Using " + f.min + "." };
+    if (n > f.max) return { value: f.max, issue: "Maximum is " + f.max.toLocaleString("en-US") + ". Using " + f.max.toLocaleString("en-US") + "." };
+    return { value: n, issue: null };
+  }
+
+  function sampleSizePerVariant(p1, relMde) {
+    var p2 = p1 * (1 + relMde);
+    var delta = p2 - p1;
+    var pbar = (p1 + p2) / 2;
+    var a = Z_ALPHA * Math.sqrt(2 * pbar * (1 - pbar));
+    var b = Z_BETA * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2));
+    return Math.ceil(((a + b) * (a + b)) / (delta * delta));
+  }
+
+  function compute(v) {
+    var r = {};
+    var N = v.iterations;
+    r.pocDays = v.pocWeeks * 7;
+    r.cycleWeeks = N <= 1 ? v.pocWeeks : Math.ceil(v.pocWeeks / (N - 1));
+    r.cycleDays = r.cycleWeeks * 7;
+
+    r.perCycleOpps = v.opps;
+    r.perCycleAccepted = Math.ceil((v.opps * v.accPct) / 100);
+    r.perCycleExperiments = Math.ceil((r.perCycleAccepted * v.expPct) / 100);
+    r.totalExperiments = r.perCycleExperiments * N;
+
+    var p1 = v.baseline / 100;
+    var rel = v.uplift / 100;
+    var p2 = p1 * (1 + rel);
+    r.p1 = p1; r.p2 = p2;
+    r.durationProblem = null;
+    if (!(p1 > 0)) r.durationProblem = "Baseline conversion rate is 0%, so there is nothing to measure.";
+    else if (p1 >= 1) r.durationProblem = "Baseline conversion rate is 100%, so no uplift is possible.";
+    else if (!(rel > 0)) r.durationProblem = "Expected uplift is 0%, so the required sample size is unbounded.";
+    else if (p2 >= 1) r.durationProblem = "Baseline plus uplift exceeds 100% conversion, which is not possible.";
+    else if (!(v.weekly > 0)) r.durationProblem = "Weekly traffic is 0, so no experiment can reach a sample.";
+
+    r.samplePerVariant = null; r.rawDays = null; r.durationDays = null;
+    if (!r.durationProblem) {
+      r.samplePerVariant = sampleSizePerVariant(p1, rel);
+      r.totalSample = r.samplePerVariant * 2;
+      r.dailyTraffic = v.weekly / 7;
+      r.rawDays = Math.max(1, Math.ceil((r.totalSample * 7) / v.weekly - 1e-9));
+      r.durationDays = Math.ceil(r.rawDays / v.bizCycle) * v.bizCycle;
+    }
+
+    r.iters = [];
+    r.completedIters = 0;
+    for (var i = 0; i < N; i++) {
+      var start = i * r.cycleDays;
+      var expStart = start + v.implDays;
+      var expEnd = r.durationDays == null ? null : expStart + r.durationDays;
+      var done = expEnd != null && expEnd <= r.pocDays;
+      if (done) r.completedIters++;
+      r.iters.push({ index: i + 1, start: start, waveEnd: start + r.cycleDays, expStart: expStart, expEnd: expEnd, done: done });
+    }
+    r.completedExperiments = r.completedIters * r.perCycleExperiments;
+
+    var win = v.winRate / 100, cons = v.conservative / 100;
+    r.upliftAll = r.totalExperiments * win * v.uplift * cons;
+    r.upliftDone = r.completedExperiments * win * v.uplift * cons;
+    r.expectedWinsDone = r.completedExperiments * win;
+    r.expectedWinsAll = r.totalExperiments * win;
+    return r;
+  }
+
+  function nf(n, d) {
+    return Number(n).toLocaleString("en-US", { maximumFractionDigits: d == null ? 0 : d, minimumFractionDigits: 0 });
+  }
+  function pct(n) {
+    var d = n === 0 ? 0 : n < 0.1 ? 3 : n < 10 ? 2 : 1;
+    return nf(n, d);
+  }
+  function plural(n, one, many) { return n === 1 ? one : (many || one + "s"); }
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function buildInputs() {
+    var html = "";
+    GROUPS.forEach(function (g) {
+      html += '<div class="group"><div class="group-title">' + esc(g.title) + "</div>";
+      g.fields.forEach(function (f) {
+        html += '<div class="field" id="f-' + f.id + '" title="' + esc(f.help) + '">';
+        html += '<div class="field-top"><label for="' + f.id + '">' + esc(f.label) + "</label>";
+        if (f.slider) html += '<span class="readout" id="ro-' + f.id + '"></span>';
+        html += "</div>";
+        if (f.slider) {
+          html += '<input type="range" id="' + f.id + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + f.def + '">';
+        } else {
+          html += '<div class="control"><input type="number" inputmode="decimal" id="' + f.id + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + f.def + '">' +
+                  (f.unit ? '<span class="unit">' + esc(f.unit) + "</span>" : "") + "</div>";
+        }
+        html += '<div class="field-err" id="err-' + f.id + '"></div>';
+        html += '<p class="help">' + esc(f.help);
+        if (f.link) html += ' <a href="' + f.link + '" target="_blank" rel="noopener">' + esc(f.linkText) + " &#8599;</a>";
+        html += "</p></div>";
+      });
+      html += "</div>";
+    });
+    el("inputs").innerHTML = html;
+  }
+
+  function readValues() {
+    var v = {};
+    FIELDS.forEach(function (f) {
+      var inp = el(f.id);
+      var info = clampInfo(f, inp.value);
+      v[f.id] = info.value;
+      var box = el("f-" + f.id);
+      if (info.issue && document.activeElement !== inp) {
+        box.classList.add("invalid"); el("err-" + f.id).textContent = info.issue;
+      } else if (info.issue) {
+        box.classList.add("invalid"); el("err-" + f.id).textContent = info.issue;
+      } else {
+        box.classList.remove("invalid"); el("err-" + f.id).textContent = "";
+      }
+      if (f.slider) {
+        var ro = el("ro-" + f.id);
+        ro.textContent = info.value + "%";
+        inp.style.setProperty("--fill", ((info.value - f.min) / (f.max - f.min) * 100) + "%");
+      }
+    });
+    return v;
+  }
+
+  function dayLabel(d) { return "day " + nf(d); }
+  function weeksText(days) {
+    var w = days / 7;
+    return nf(w, w === Math.round(w) ? 0 : 1) + " " + plural(w === 1 ? 1 : 2, "week");
+  }
+
+  function render() {
+    var v = readValues();
+    var r = compute(v);
+    var N = v.iterations;
+    var T = r.totalExperiments;
+
+    el("h-main").innerHTML = pct(r.upliftDone) + "<small>%</small>";
+    el("h-expl").textContent = r.completedExperiments + " of " + T + " planned " + plural(T, "experiment") + " finish inside the PoC. Uplift = experiments \u00d7 win rate (" + v.winRate + "%) \u00d7 avg uplift (" + nf(v.uplift, 2) + "%) \u00d7 conservative factor (" + v.conservative + "%).";
+    var baseNow = v.baseline, baseAfter = v.baseline * (1 + r.upliftDone / 100);
+    el("h-metric").innerHTML = 'Key metric <b>' + nf(baseNow, 2) + '%</b> &rarr; <b>' + nf(baseAfter, 2) + '%</b>';
+    el("h-all").innerHTML = pct(r.upliftAll) + "<small>%</small>";
+    el("h-all-expl").textContent = "Upper bound if all " + T + " planned " + plural(T, "experiment") + " could finish in time (about " + nf(r.expectedWinsAll, 1) + " expected " + plural(r.expectedWinsAll === 1 ? 1 : 2, "win") + ", key metric " + nf(v.baseline * (1 + r.upliftAll / 100), 2) + "%).";
+
+    el("t-cycle").innerHTML = r.cycleWeeks + " <small>" + plural(r.cycleWeeks, "week") + "</small>";
+    el("t-cycle-sub").textContent = "= " + nf(r.cycleDays) + " days";
+    el("t-cycle-formula").innerHTML = N <= 1
+      ? "1 iteration &rarr; cycle = PoC length (" + v.pocWeeks + " wk)"
+      : "<code>ceil(" + v.pocWeeks + " / (" + N + " &minus; 1))</code> = " + r.cycleWeeks + " wk. With 1 iteration it equals the PoC length.";
+
+    el("t-exp").innerHTML = nf(T) + " <small>" + plural(T, "experiment") + "</small>";
+    var sub = el("t-exp-sub");
+    if (T === 0) { sub.textContent = "None planned"; sub.className = "sub bad"; }
+    else {
+      sub.textContent = r.completedExperiments + " of " + T + " complete within PoC";
+      sub.className = "sub " + (r.completedExperiments === T ? "good" : r.completedExperiments === 0 ? "bad" : "");
+    }
+    el("t-exp-formula").innerHTML = "<code>" + r.perCycleExperiments + " per cycle \u00d7 " + N + " " + plural(N, "iteration") + "</code> = " + nf(T);
+
+    if (r.durationProblem) {
+      el("t-dur").innerHTML = "&ndash;";
+      el("t-dur-sub").textContent = "Cannot be calculated";
+      el("t-dur-sub").className = "sub bad";
+      el("t-dur-fine").textContent = r.durationProblem;
+    } else {
+      el("t-dur").innerHTML = nf(r.durationDays) + " <small>days</small>";
+      el("t-dur-sub").textContent = "\u2248 " + weeksText(r.durationDays) + " \u00b7 " + nf(r.samplePerVariant) + " users per variant";
+      el("t-dur-sub").className = "sub";
+      var rounded = r.durationDays !== r.rawDays ? " Raw " + nf(r.rawDays) + " d rounded up to a multiple of " + v.bizCycle + " d." : "";
+      el("t-dur-fine").innerHTML = "Two-sided test for two proportions: \u03b1 = 0.05, power = 80%, 50/50 split. Baseline " + nf(v.baseline, 2) + "% &rarr; " + nf(r.p2 * 100, 2) + "% (" + nf(v.uplift, 2) + "% relative MDE). Daily traffic " + nf(v.weekly / 7, 0) + " split across two variants." + rounded;
+    }
+
+    renderFunnel(v, r);
+    renderWarnings(v, r);
+    renderTimeline(v, r);
+  }
+
+  function renderFunnel(v, r) {
+    var N = v.iterations;
+    el("funnel").innerHTML =
+      '<div class="fstep"><div class="n">' + nf(r.perCycleOpps) + '</div><div class="t">Opportunities</div><div class="d">uncovered by Wave each cycle</div></div>' +
+      '<div class="farrow">&rarr;</div>' +
+      '<div class="fstep"><div class="n">' + nf(r.perCycleAccepted) + '</div><div class="t">Accepted</div><div class="d">round up(' + nf(r.perCycleOpps) + ' \u00d7 ' + v.accPct + '%)</div></div>' +
+      '<div class="farrow">&rarr;</div>' +
+      '<div class="fstep"><div class="n">' + nf(r.perCycleExperiments) + '</div><div class="t">Experiments</div><div class="d">round up(' + nf(r.perCycleAccepted) + ' \u00d7 ' + v.expPct + '%)</div></div>' +
+      '<div class="farrow">&times;</div>' +
+      '<div class="fmult"><div class="n">' + nf(r.totalExperiments) + '</div><div class="t">Total over ' + N + ' ' + plural(N, "iteration") + '</div><div class="d">' + r.perCycleExperiments + ' \u00d7 ' + N + '</div></div>';
+  }
+
+  function renderWarnings(v, r) {
+    var N = v.iterations, items = [];
+    function add(level, html, sm) { items.push({ level: level, html: html, sm: sm }); }
+    var T = r.totalExperiments;
+
+    FIELDS.forEach(function (f) {
+      var info = clampInfo(f, el(f.id).value);
+      if (info.issue) add("warning", "<b>" + esc(f.label) + ":</b> " + esc(info.issue));
+    });
+
+    if (T === 0) {
+      add("danger", "<b>No experiments are planned.</b> With these funnel settings each cycle produces " + r.perCycleAccepted + " accepted " + plural(r.perCycleAccepted, "opportunity", "opportunities") + " and 0 experiments, so there is no measurable impact.", "Increase opportunities uncovered, the accepted share, or the share implemented as experiments.");
+    }
+
+    if (r.durationProblem) {
+      add("danger", "<b>Experiment duration cannot be calculated.</b> " + esc(r.durationProblem), "No experiment is counted as completing within the PoC until this is fixed.");
+    } else if (T > 0) {
+      var D = r.durationDays, c = r.cycleDays, missing = N - r.completedIters;
+      var ratio = D / c;
+      if (r.completedIters === N) {
+        add("ok", "<b>All " + T + " planned experiments finish before the PoC ends.</b>", "Last experiment ends on " + dayLabel(r.iters[N - 1].expEnd) + " of " + nf(r.pocDays) + ".");
+      } else {
+        var lead = r.completedExperiments === 0
+          ? "<b>None of the " + T + " planned experiments will finish within the PoC.</b>"
+          : "<b>Only " + r.completedExperiments + " of " + T + " planned experiments will finish within the PoC.</b>";
+        var why = "Each experiment needs " + nf(D) + " days (" + weeksText(D) + ")" + (D > c ? ", which is " + nf(ratio, 1) + "\u00d7 the " + nf(c) + "-day iteration cycle" : "") + ". ";
+        var firstLate = r.iters.filter(function (x) { return !x.done; })[0];
+        why += (missing === N ? "Experiments from all " + N + " iterations" : "Experiments from the last " + missing + " " + plural(missing, "iteration")) +
+          " end after PoC end (day " + nf(r.pocDays) + ")" + (missing === N && N === 1 ? ", ending on day " + nf(firstLate.expEnd) : "") + ", so their results won't be ready.";
+        add("danger", lead, why);
+      }
+      if (r.completedIters < N) {
+        var lastIt = r.iters[N - 1];
+        if (N > 1 && lastIt.start >= r.pocDays) {
+          add("warning", "<b>The last iteration starts on " + dayLabel(lastIt.start) + ", at or after PoC end (day " + nf(r.pocDays) + ").</b>",
+            "Iterations are spaced evenly from day 0, so the final iteration lands on the PoC boundary; its experiments can only finish if the PoC is extended.");
+        }
+        var overrun = Math.max.apply(null, r.iters.map(function (x) { return x.expEnd - r.pocDays; }));
+        if (overrun > 0) {
+          add("info", "<b>To complete every experiment</b>, the PoC would need to run until about day " + nf(r.iters[N - 1].expEnd) + " (" + weeksText(r.iters[N - 1].expEnd) + ", " + nf(r.iters[N - 1].expEnd - r.pocDays) + " days beyond the current end).",
+            "Or reduce duration with more traffic, a higher baseline, or a larger expected uplift.");
+        }
+      }
+      var overlaps = r.iters.some(function (x, i) { return i < N - 1 && x.expEnd > r.iters[i + 1].start; });
+      if (overlaps) {
+        add("info", "<b>Experiments overlap with later Wave iterations.</b>", "Experiments from one iteration keep running while the next Wave cycle starts. This is expected.");
+      }
+      if (D > 0 && v.implDays > c && N > 1) {
+        add("warning", "<b>Implementation (" + v.implDays + " days) is longer than the iteration cycle (" + nf(c) + " days).</b>", "Experiments start after the next Wave iteration has already begun.");
+      }
+    }
+
+    if (v.opps > 0 && r.perCycleAccepted === 0) {
+      add("warning", "<b>0 opportunities accepted per cycle.</b> Raise the accepted share to move opportunities into the funnel.");
+    }
+
+    if (!items.length) add("ok", "<b>No issues found.</b>");
+    var order = { danger: 0, warning: 1, info: 2, ok: 3 };
+    items.sort(function (a, b) { return order[a.level] - order[b.level]; });
+    var icons = { danger: "!", warning: "!", info: "i", ok: "\u2713" };
+    el("warnings").innerHTML = items.map(function (it) {
+      return '<div class="warn ' + it.level + '"><div class="ico">' + icons[it.level] + '</div><div>' + it.html + (it.sm ? '<span class="sm">' + it.sm + "</span>" : "") + "</div></div>";
+    }).join("");
+  }
+
+  function renderTimeline(v, r) {
+    var N = v.iterations;
+    var pocD = r.pocDays;
+    var maxEnd = pocD;
+    r.iters.forEach(function (it) {
+      if (it.expEnd != null) maxEnd = Math.max(maxEnd, it.expEnd);
+      maxEnd = Math.max(maxEnd, it.waveEnd, it.expStart + 7);
+    });
+    var overrun = maxEnd - pocD;
+    var extra = overrun > 0 ? Math.min(overrun, Math.max(14, Math.ceil(pocD * 0.5))) : 0;
+    var domain = Math.ceil((pocD + extra) / 7) * 7;
+    var weeksTotal = domain / 7;
+    var step = 1;
+    while (weeksTotal / step > 20) step = step < 4 ? step * 2 : step + 4;
+
+    function p(d) { return (Math.max(0, Math.min(d, domain)) / domain) * 100; }
+
+    var h = '<div class="tl-axis"><div class="axis-label">Week</div><div class="track">';
+    for (var w = 0; w <= weeksTotal; w += step) {
+      h += '<span class="tick-label' + (w === 0 ? " first" : "") + '" style="left:' + p(w * 7) + '%">' + w + "</span>";
+    }
+    h += "</div></div>";
+
+    var rows = "";
+    r.iters.forEach(function (it) {
+      var label = '<div class="rowlabel">Iteration ' + it.index + "<span>Starts " + dayLabel(it.start) + " &middot; " + r.perCycleExperiments + " " + plural(r.perCycleExperiments, "experiment") + "</span></div>";
+      var track = '<div class="track">';
+
+      function bar(cls, s, e, text, title) {
+        if (s >= domain) return "";
+        var clipped = e > domain;
+        var l = p(s), wd = p(Math.min(e, domain)) - l;
+        return '<div class="bar ' + cls + (clipped ? " clip-r" : "") + '" style="left:' + l + "%;width:" + Math.max(wd, 0.4) + '%" title="' + esc(title) + '">' + (wd > text.length * 1.2 + 2 ? esc(text) : "") + "</div>";
+      }
+
+      track += bar("wave", it.start, it.waveEnd, "Wave analysis \u00b7 " + r.cycleWeeks + " wk", "Wave analysis cycle: " + dayLabel(it.start) + " to " + dayLabel(it.waveEnd));
+      if (it.start >= domain) track += '<div class="barlabel na" style="top:14px;right:0">Starts ' + dayLabel(it.start) + " (beyond chart)</div>";
+
+      if (v.implDays > 0 && r.perCycleExperiments > 0) track += bar("impl", it.expStart - v.implDays, it.expStart, v.implDays + "d", "Implementation: " + v.implDays + " days (" + dayLabel(it.expStart - v.implDays) + " to " + dayLabel(it.expStart) + ")");
+
+      if (r.perCycleExperiments === 0) {
+        track += '<div class="barlabel na" style="top:46px;left:' + p(it.start) + '%">No experiments this cycle</div>';
+      } else if (it.expEnd == null) {
+        track += '<div class="barlabel na" style="top:46px;left:' + p(it.expStart) + '%">Duration unknown</div>';
+      } else {
+        var late = !it.done;
+        var cls = (late ? "exp-late" : "exp-ok") + (v.implDays > 0 ? "" : " alone");
+        var title = "Experiment run: " + dayLabel(it.expStart) + " to " + dayLabel(it.expEnd) + (late ? " (after PoC end, day " + pocD + ")" : "");
+        var wd = p(Math.min(it.expEnd, domain)) - p(it.expStart);
+        var inside = late ? "Ends " + dayLabel(it.expEnd) + " \u00b7 past PoC end" : "Day " + it.expStart + " \u2192 " + it.expEnd;
+        track += bar(cls, it.expStart, it.expEnd, inside, title);
+        if (it.expStart < domain && wd <= inside.length * 1.2 + 2) {
+          var endPct = p(Math.min(it.expEnd, domain));
+          var rightSpace = 100 - endPct;
+          var txt = late ? "Ends " + dayLabel(it.expEnd) + " \u00b7 past PoC" : "Day " + it.expStart + " \u2192 " + it.expEnd;
+          if (rightSpace > 24) track += '<div class="barlabel' + (late ? " late" : "") + '" style="left:calc(' + endPct + '% + 8px)">' + txt + "</div>";
+          else track += '<div class="barlabel' + (late ? " late" : "") + '" style="right:calc(' + (100 - p(v.implDays > 0 ? it.start : it.expStart)) + '% + 8px)">' + txt + "</div>";
+        }
+        if (it.expStart >= domain) track += '<div class="barlabel late" style="right:0">Experiment starts ' + dayLabel(it.expStart) + " (beyond chart)</div>";
+      }
+      track += "</div>";
+      rows += '<div class="tl-row">' + label + track + "</div>";
+    });
+
+    var plot = '<div class="plot">';
+    if (domain > pocD) plot += '<div class="post-poc" style="width:' + (100 - p(pocD)) + '%"></div>';
+    for (var g = 0; g <= weeksTotal; g += step) plot += '<div class="gridline" style="left:' + p(g * 7) + '%"></div>';
+    plot += '<div class="poc-line" style="left:' + p(pocD) + '%"><span class="poc-flag" style="top:2px' + (p(pocD) > 92 ? ";transform:translateX(-100%)" : "") + '">PoC end &middot; day ' + nf(pocD) + "</span></div></div>";
+
+    el("timeline").innerHTML = h + rows + plot;
+
+    var note = "Chart spans " + weeksText(domain) + " (" + nf(domain) + " days).";
+    var truncated = maxEnd > domain;
+    if (truncated) note += " Some bars continue past the right edge; hover a bar for exact dates.";
+    el("tl-note").textContent = note;
+  }
+
+  function reset() {
+    FIELDS.forEach(function (f) { el(f.id).value = f.def; });
+    render();
+  }
+
+  buildInputs();
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.closest && e.target.closest("#inputs")) render();
+  });
+  el("reset").addEventListener("click", reset);
+  render();
+
+  window.__waveCalc = { compute: compute, sampleSizePerVariant: sampleSizePerVariant };
+})();
+</script>
+</body>
+</html>
