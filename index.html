@@ -588,13 +588,15 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
 
   function renderBenefits(v, r) {
     var wins = r.completedExperiments * (v.winRate / 100);
+    var validated = Math.floor((2 * r.completedExperiments * v.winRate) / 100 + 1e-9);
+    var avoided = Math.floor(wins + 1e-9);
     var items = [
-      { n: 2 * wins, t: "Validated learnings",
+      { n: validated, t: "Validated learnings",
         d: "Experiments reaching statistical significance, whether they win or lose.",
-        f: "2 \u00d7 " + count(wins) + " winning experiments" },
-      { n: wins, t: "Negative experiences not shipped",
+        f: "round down(2 \u00d7 " + count(wins) + " winning experiments)" },
+      { n: avoided, t: "Negative experiences not shipped",
         d: "Changes that would have hurt the metric, caught before shipping.",
-        f: "= " + count(wins) + " winning experiments" },
+        f: "round down(" + count(wins) + " winning experiments)" },
       { n: r.perCycleAccepted * v.iterations, t: "Total accepted opportunities",
         d: "Opportunities your team accepts to work on across all iterations.",
         f: r.perCycleAccepted + " per cycle \u00d7 " + v.iterations + " " + plural(v.iterations, "iteration") }

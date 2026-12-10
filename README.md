@@ -26,11 +26,11 @@ All based on experiments that complete within the PoC (`completed`), except the 
 | Output | Formula |
 | --- | --- |
 | Winning experiments | `completed x win rate` |
-| Validated learnings | `2 x winning experiments` (experiments that reached statistical significance) |
-| Negative experiences not shipped | `winning experiments` (losers caught before shipping) |
+| Validated learnings | `floor(2 x winning experiments)` (experiments that reached statistical significance) |
+| Negative experiences not shipped | `floor(winning experiments)` (losers caught before shipping) |
 | Total accepted opportunities | `accepted per cycle x iterations` |
 
-Counts show one decimal when fractional (for example 0.8), otherwise an integer.
+Validated learnings, negative experiences not shipped and total accepted opportunities are whole numbers (the first two are rounded down). Winning experiments themselves can be fractional (for example 0.8) and are only used inside the formulas.
 
 ## Timeline and "completes within PoC"
 
@@ -50,7 +50,7 @@ PoC 12 weeks, 3 iterations, 8 opportunities, 30% accepted, 50% implemented, 3 da
 - p1 = 0.10, p2 = 0.104: `n` = 89,864.56, rounded up to **89,865 per variant** (179,730 total)
 - Daily traffic = 40,000 / 7 = 5,714.29; `179,730 / 5,714.29` = 31.5, rounded up to 32 days, then up to the next multiple of 7: **duration = 35 days**
 - Experiment windows: days 3 to 38, 31 to 66, and 59 to 94. PoC ends on day 84, so iterations 1 and 2 finish and iteration 3 does not: **4 of 6 experiments complete**
-- Winning experiments `4 x 0.20` = 0.8; validated learnings = **1.6**; negative experiences not shipped = **0.8**; total accepted opportunities `3 x 3` = **9**
+- Winning experiments `4 x 0.20` = 0.8; validated learnings `floor(1.6)` = **1**; negative experiences not shipped `floor(0.8)` = **0**; total accepted opportunities `3 x 3` = **9**
 - Headline uplift: `4 x 0.20 x 4% x 0.5` = **1.6%**; if all 6 completed: `6 x 0.20 x 4% x 0.5` = **2.4%** relative uplift (10% to 10.24%)
 
 ### Example: 20 iterations (other defaults unchanged)
@@ -58,6 +58,7 @@ PoC 12 weeks, 3 iterations, 8 opportunities, 30% accepted, 50% implemented, 3 da
 - Cycle = `84 / 20` = 4.2 days (shown as "4.2 days (~0.6 weeks)"); iteration k starts on day `4.2 x (k - 1)`, and iteration 20's Wave Investigation ends exactly on day 84
 - Funnel and duration are unchanged: 2 experiments per cycle, so 40 experiments in total, 35 days each
 - An iteration completes if `4.2(k - 1) + 3 + 35 <= 84`, i.e. `k <= 11` (iteration 11 ends on day 80, iteration 12 on day 84.2); iterations 12 to 20 end between days 84.2 and 117.8
+- Winning experiments `22 x 0.20` = 4.4; validated learnings `floor(8.8)` = **8**; negative experiences not shipped `floor(4.4)` = **4**; total accepted opportunities `3 x 20` = **60**
 - **22 of 40 experiments complete**; headline `22 x 0.20 x 4% x 0.5` = **8.8%**; if all complete `40 x 0.20 x 4% x 0.5` = **16.0%**
 
 ## Assumptions and limits
