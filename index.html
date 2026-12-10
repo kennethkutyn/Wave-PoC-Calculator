@@ -7,7 +7,7 @@
 <meta name="description" content="Estimate realistic metric impact from an Amplitude Wave proof-of-concept.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --blue: #0052f2;
@@ -27,8 +27,11 @@
   --orange-soft: #fff1e6;
   --green: #1f8151;
   --green-soft: #e8f5ee;
-  --font: "Gellix", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans CJK JP", sans-serif;
+  --font: "Gellix", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans CJK JP", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
   --radius-card: 20px;
+}
+html[lang="ko"] {
+  --font: "Gellix", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -61,6 +64,12 @@ html[lang="ja"] .hero p { line-height: 30px; }
 html[lang="ja"] .help, html[lang="ja"] .tile .hint { line-height: 20px; }
 html[lang="ja"] .group-title { letter-spacing: .02em; }
 html[lang="ja"] .headline .big, html[lang="ja"] .tile .value, html[lang="ja"] .fstep .n, html[lang="ja"] .benefit .n { letter-spacing: 0; }
+html[lang="ko"] body { word-break: keep-all; line-break: strict; overflow-wrap: break-word; }
+html[lang="ko"] .hero h1 { font-size: 40px; line-height: 52px; letter-spacing: 0; font-weight: 700; }
+html[lang="ko"] .hero p { line-height: 30px; }
+html[lang="ko"] .help, html[lang="ko"] .tile .hint { line-height: 20px; }
+html[lang="ko"] .group-title { letter-spacing: .02em; }
+html[lang="ko"] .headline .big, html[lang="ko"] .tile .value, html[lang="ko"] .fstep .n, html[lang="ko"] .benefit .n { letter-spacing: 0; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; letter-spacing: -.2px; }
 .brand-mark { width: 26px; height: 26px; border-radius: 8px; background: var(--blue); position: relative; overflow: hidden; }
 .brand-mark::before, .brand-mark::after { content: ""; position: absolute; left: -20%; width: 140%; height: 10px; border-radius: 50%; border: 2.5px solid #fff; }
@@ -234,7 +243,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
   .wrap { padding: 0 16px; }
   .hero { padding: 36px 0 24px; }
   .hero h1 { font-size: 34px; line-height: 40px; }
-  html[lang="ja"] .hero h1 { font-size: 28px; line-height: 38px; }
+  html[lang="ja"] .hero h1, html[lang="ko"] .hero h1 { font-size: 28px; line-height: 38px; }
   .top-actions .btn { display: none; }
   .hero p { font-size: 16px; line-height: 24px; }
   .headline .big { font-size: 48px; line-height: 56px; }
@@ -254,6 +263,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
       <div class="lang" role="group" aria-label="Language" data-i18n-aria="lang.label">
         <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
         <button type="button" class="lang-btn" data-lang="ja" aria-pressed="false" lang="ja">日本語</button>
+        <button type="button" class="lang-btn" data-lang="ko" aria-pressed="false" lang="ko">한국어</button>
       </div>
     </div>
   </div>
@@ -369,9 +379,9 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
   "use strict";
 
   /* ------------------------------------------------------------------
-     Strings. Add a key to both "en" and "ja"; use {name} placeholders.
+     Strings. Add a key to "en", "ja" and "ko"; use {name} placeholders.
      A key with "_one" / "_other" variants is pluralised by the numeric
-     "n" parameter (English only; Japanese uses the base key).
+     "n" parameter (English only; Japanese and Korean use the base key).
      Values are trusted HTML authored here, parameters are numbers.
      ------------------------------------------------------------------ */
   var STR = {
@@ -661,11 +671,149 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
       "f.winRate.link": "参考：ACM KDD 2022",
       "f.conservative.label": "保守係数", "f.conservative.unit": "%",
       "f.conservative.help": "効果の逓減、施策間の重複、新奇性効果を見込み、期待リフトを割り引く係数。業界の目安は30〜50%です。"
+    },
+
+    ko: {
+      "doc.title": "Wave PoC 임팩트 계산기",
+      "doc.description": "Amplitude Wave PoC(개념 검증)로 기대할 수 있는 지표 개선 효과를 현실적으로 추정합니다.",
+      "lang.label": "언어",
+      "header.about": "Wave 소개 &rarr;",
+      "hero.eyebrow": "PoC 계획",
+      "hero.title": "Wave PoC(개념 검증)로 현실적으로 어느 정도의 성과를 기대할 수 있을까요?",
+      "hero.intro": "PoC 기간, 기회 퍼널, 트래픽을 입력하면 기간 내에 완료되는 실험 수와 핵심 지표를 얼마나 개선할 수 있는지 보수적으로 추정해 드립니다.",
+      "inputs.aria": "입력 항목",
+      "inputs.title": "입력",
+      "inputs.sub": "입력하는 즉시 결과가 다시 계산됩니다.",
+      "inputs.reset": "초기화",
+      "headline.label": "PoC 기간 내 기대되는 핵심 지표 리프트(개선율)",
+      "headline.altLabel": "계획한 실험이 모두 완료되는 경우",
+      "headline.expl": "계획한 실험 {total}건 중 {done}건이 PoC 기간 내에 완료됩니다. 리프트 = 완료된 실험 수 × 승률({win}%) × 평균 리프트({upl}%) × 보수 계수({cons}%).",
+      "headline.metric": "핵심 지표 <b>{a}%</b> &rarr; <b>{b}%</b>",
+      "headline.all": "계획한 실험 {total}건이 모두 기간 내에 완료될 경우의 상한값입니다(승리 실험 약 {wins}건, 핵심 지표 {m}% 예상).",
+      "benefits.title": "추가로 기대되는 효과",
+      "benefits.sub": "핵심 지표 개선 외에, PoC 기간 내에 완료되는 실험을 기준으로 산출한 효과입니다.",
+      "benefit.validated.t": "검증된 학습",
+      "benefit.validated.d": "승패와 관계없이 통계적 유의성에 도달한 실험의 수입니다.",
+      "benefit.validated.f": "내림(2 × 승리 실험 {w}건)",
+      "benefit.avoided.t": "출시 전에 걸러낸 부정적 변경",
+      "benefit.avoided.d": "지표를 악화시켰을 변경을 출시 전에 발견한 건수입니다.",
+      "benefit.avoided.f": "내림(승리 실험 {w}건)",
+      "benefit.accepted.t": "승인된 기회 총계",
+      "benefit.accepted.d": "전체 이터레이션에 걸쳐 팀이 진행하기로 승인한 기회의 수입니다.",
+      "benefit.accepted.f": "사이클당 {a}건 × {k}회",
+      "tile.cycle.label": "Wave 이터레이션 주기",
+      "tile.cycle.hint": "PoC 기간(일 수)을 이터레이션 수로 균등하게 나눈 값입니다(반올림 없음). 따라서 모든 사이클이 PoC 기간에 정확히 들어맞습니다. k번째 이터레이션은 (k &minus; 1) &times; 주기 일째에 시작합니다.",
+      "tile.cycle.formula": "<code>{p} × 7 / {k}</code> = {d}일. 계산식: PoC 주 수 × 7 / 이터레이션 수(반올림 없음).",
+      "tile.cycle.subWhole": "= {d}일",
+      "tile.cycle.subFrac": "(약 {w}주)",
+      "tile.exp.label": "계획된 실험 수",
+      "tile.exp.hint": "사이클당 실험 수 × Wave 이터레이션 수.",
+      "tile.exp.none": "계획 없음",
+      "tile.exp.done": "{total}건 중 {done}건이 PoC 기간 내 완료",
+      "tile.exp.formula": "<code>사이클당 {per}건 × {k}회</code> = {total}",
+      "tile.dur.label": "일반적인 실험 소요 기간",
+      "tile.dur.hint": "현재 트래픽에서 통계적 유의성에 도달하는 데 걸리는 기간입니다(비즈니스 사이클의 배수로 올림).",
+      "tile.dur.na": "계산할 수 없음",
+      "tile.dur.sub": "약 {weeks} · 변형(베리언트)당 {n}명",
+      "tile.dur.fine": "양측 검정(두 비율 비교): 유의수준 α = 0.05, 검정력 80%, 50/50 배분. 베이스라인 {b}% &rarr; {p2}%(상대 MDE {u}%). 일일 트래픽 {d}명을 두 변형에 배분합니다.{rounded}",
+      "tile.dur.rounded": " 계산값 {raw}일을 비즈니스 사이클({bc}일)의 배수로 올림했습니다.",
+      "u.week": "주", "u.day": "일", "u.experiment": "건",
+      "fmt.weeks": "{v}주",
+      "fmt.day": "{v}일차",
+      "problem.baseline0": "베이스라인 전환율이 0%이므로 측정할 대상이 없습니다.",
+      "problem.baseline100": "베이스라인 전환율이 100%이므로 더 이상 개선할 수 없습니다.",
+      "problem.uplift0": "기대 리프트가 0%이므로 필요한 표본 크기가 무한대가 됩니다.",
+      "problem.over100": "베이스라인과 리프트의 합이 전환율 100%를 초과하여 성립하지 않습니다.",
+      "problem.traffic0": "주간 트래픽이 0이므로 어떤 실험도 필요한 표본 크기에 도달할 수 없습니다.",
+      "funnel.title": "사이클별 퍼널",
+      "funnel.sub": "각 Wave 이터레이션에서 기회 발굴부터 실험 실행까지 일어나는 과정입니다.",
+      "funnel.opps": "기회",
+      "funnel.oppsD": "사이클마다 Wave가 발굴",
+      "funnel.acc": "승인",
+      "funnel.accD": "올림({a} × {p}%)",
+      "funnel.exp": "실험",
+      "funnel.expD": "올림({a} × {p}%)",
+      "funnel.total": "{k}회 이터레이션 합계",
+      "warn.title": "경고 및 점검",
+      "warn.sub": "실험이 PoC 종료 전에 실제로 완료될까요?",
+      "warn.field": "<b>{label}:</b> {msg}",
+      "issue.nan": "숫자를 입력해 주세요. 현재는 {min}을(를) 사용합니다.",
+      "issue.min": "최솟값은 {min}입니다. {min}을(를) 사용합니다.",
+      "issue.max": "최댓값은 {max}입니다. {max}을(를) 사용합니다.",
+      "warn.noExp": "<b>계획된 실험이 없습니다.</b> 현재 퍼널 설정에서는 사이클마다 승인되는 기회가 {acc}건, 실험이 0건이므로 측정 가능한 효과가 없습니다.",
+      "warn.noExp.sm": "발굴되는 기회 수, 승인 비율 또는 실험으로 진행하는 비율을 높여 보세요.",
+      "warn.noDur": "<b>실험 소요 기간을 계산할 수 없습니다.</b> {problem}",
+      "warn.noDur.sm": "이 문제가 해결되기 전까지는 PoC 기간 내에 완료되는 실험이 0건으로 처리됩니다.",
+      "warn.allOk": "<b>계획된 실험 {total}건이 모두 PoC 종료 전에 완료됩니다.</b>",
+      "warn.allOk.sm": "마지막 실험은 {day}에 종료됩니다(PoC 기간: {poc}일).",
+      "warn.none": "<b>계획된 실험 {total}건 중 PoC 기간 내에 완료되는 실험이 없습니다.</b>",
+      "warn.some": "<b>계획된 실험 {total}건 중 {done}건만 PoC 기간 내에 완료됩니다.</b>",
+      "warn.why": "각 실험에는 {D}일({weeks})이 필요합니다{ratioPart}. {who}의 실험은 PoC 종료({poc}일차) 이후에 끝납니다{endPart}. 따라서 PoC 기간 내에 결과를 확인할 수 없습니다.",
+      "warn.why.ratio": " (이터레이션 주기 {c}일의 {ratio}배)",
+      "warn.why.end": " ({end}일차에 종료)",
+      "warn.who.all": "전체 {k}회 이터레이션",
+      "warn.who.last": "마지막 {k}회 이터레이션",
+      "warn.who.last1": "마지막 이터레이션",
+      "warn.who.only": "유일한 이터레이션",
+      "warn.extend": "<b>모든 실험을 완료하려면</b> PoC를 약 {d}일차({weeks})까지 진행해야 합니다. 현재 종료일보다 {x}일 연장해야 합니다.",
+      "warn.extend.sm": "또는 트래픽 증가, 베이스라인 상향, 기대 리프트 확대를 통해 소요 기간을 줄일 수 있습니다.",
+      "warn.implLong": "<b>구현 기간({n}일)이 이터레이션 주기({c}일)보다 깁니다.</b>",
+      "warn.implLong.sm": "실험은 다음 Wave 이터레이션이 이미 시작된 후에 시작됩니다.",
+      "warn.zeroAcc": "<b>사이클마다 승인되는 기회가 0건입니다.</b> 승인 비율을 높여 기회가 퍼널에 유입되도록 하세요.",
+      "warn.noIssues": "<b>발견된 문제가 없습니다.</b>",
+      "tl.title": "PoC 타임라인",
+      "tl.sub": "이터레이션별로 Wave 조사가 먼저 진행되고, 이어서 실험 구현과 실행 기간이 표시됩니다. 실험은 다음 이터레이션과 겹칠 수 있습니다.",
+      "tl.week": "주",
+      "tl.iteration": "이터레이션 {n}",
+      "tl.wave": "Wave 조사",
+      "tl.base": "실험 구현 + 실행 기간",
+      "tl.legend.impl": "실험 구현",
+      "tl.legend.ok": "실험 실행(PoC 기간 내 완료)",
+      "tl.legend.late": "PoC 종료 이후로 넘어가는 구현·실행",
+      "tl.legend.poc": "PoC 종료",
+      "tl.pocFlag": "PoC 종료 &middot; {v}",
+      "tl.waveTitle": "{wave}: {a} ~ {b}",
+      "tl.baseTitle": "{base}: {a} ~ {b}(구현 {i}일 → 실행 {r}일){late}",
+      "tl.baseTitle.late": ". PoC 종료({poc}일차) 이후에 종료",
+      "tl.starts": "{a}에 시작(표시 범위 밖)",
+      "tl.noExp": "이번 사이클에는 실험 없음",
+      "tl.durUnknown": "소요 기간을 알 수 없음",
+      "tl.note": "차트 표시 범위: {weeks}({d}일).",
+      "tl.note.clip": " 일부 막대는 오른쪽 끝을 넘어 이어집니다. 정확한 날짜는 막대에 마우스를 올려 확인하세요.",
+      "footer.left": "이 도구는 추정을 돕기 위한 것이며 예측이 아닙니다. 결과는 입력값에 크게 좌우됩니다.",
+      "footer.right": "산출 방법과 계산식은 README에서 확인할 수 있습니다.",
+      "g.0": "PoC 설정", "g.1": "기회 퍼널", "g.2": "트래픽 및 지표", "g.3": "성과 가정",
+      "f.pocWeeks.label": "PoC 기간", "f.pocWeeks.unit": "주",
+      "f.pocWeeks.help": "킥오프부터 결과 보고까지 PoC 전체 기간입니다.",
+      "f.iterations.label": "Wave 이터레이션 수", "f.iterations.unit": "회",
+      "f.iterations.help": "PoC 기간 중 Wave가 새로운 기회 목록을 제시하는 횟수입니다(최소 1).",
+      "f.opps.label": "사이클당 발굴되는 기회 수", "f.opps.unit": "건",
+      "f.opps.help": "각 이터레이션에서 Wave가 제시하는 기회의 수입니다.",
+      "f.accPct.label": "승인되는 기회 비율",
+      "f.accPct.help": "팀이 진행하기로 승인하는 기회의 비율입니다. 승인 수 = 올림(기회 수 × 비율).",
+      "f.expPct.label": "실험으로 진행하는 승인 기회 비율",
+      "f.expPct.help": "승인된 기회 중 구현하여 A/B 테스트로 검증하는 비율입니다. 실험 수 = 올림(승인 수 × 비율).",
+      "f.implDays.label": "실험 구현에 걸리는 일수", "f.implDays.unit": "일",
+      "f.implDays.help": "이터레이션 시작부터 실험이 배포되기까지 개발·출시에 걸리는 시간입니다.",
+      "f.weekly.label": "앱의 주간 트래픽", "f.weekly.unit": "명",
+      "f.weekly.help": "테스트 대상 화면·기능에 도달하는 주당 사용자 수입니다.",
+      "f.baseline.label": "핵심 지표의 베이스라인 전환율", "f.baseline.unit": "%",
+      "f.baseline.help": "실험이 대상으로 하는 지표의 현재 전환율입니다.",
+      "f.bizCycle.label": "비즈니스 사이클", "f.bizCycle.unit": "일",
+      "f.bizCycle.help": "주간(또는 월간) 행동 패턴을 온전히 반영할 수 있도록 실험은 이 기간의 배수로 진행됩니다.",
+      "f.uplift.label": "승리 실험당 기대 리프트", "f.uplift.unit": "% (상대)",
+      "f.uplift.help": "실험이 핵심 지표에 가져오는 평균 상대 리프트(개선율)입니다. 검출하려는 최소 효과(MDE)로도 사용됩니다.",
+      "f.uplift.link": "참고: A/B 테스트 115건 분석",
+      "f.winRate.label": "실험 평균 승률",
+      "f.winRate.help": "통계적으로 유의한 개선(승리)을 만드는 실험의 비율입니다.",
+      "f.winRate.link": "참고: ACM KDD 2022",
+      "f.conservative.label": "보수 계수", "f.conservative.unit": "%",
+      "f.conservative.help": "효과 감소, 실험 간 중복, 신기 효과를 반영해 기대 리프트를 할인하는 계수입니다. 업계 기준은 30~50%입니다."
     }
   };
 
   var LANG = "en";
-  var LOCALES = { en: "en-US", ja: "ja-JP" };
+  var LOCALES = { en: "en-US", ja: "ja-JP", ko: "ko-KR" };
 
   function t(key, p) {
     var n = p && p.n;
@@ -978,7 +1126,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
         var who = missing === N
           ? (N === 1 ? t("warn.who.all", { n: 1, k: 1 }) : t("warn.who.all", { n: N, k: N }))
           : (missing === 1 ? t("warn.who.last", { n: 1, k: 1 }) : t("warn.who.last", { n: missing, k: missing }));
-        if (LANG === "ja") who = missing === N ? (N === 1 ? t("warn.who.only") : t("warn.who.all", { k: N })) : (missing === 1 ? t("warn.who.last1") : t("warn.who.last", { k: missing }));
+        if (LANG !== "en") who = missing === N ? (N === 1 ? t("warn.who.only") : t("warn.who.all", { k: N })) : (missing === 1 ? t("warn.who.last1") : t("warn.who.last", { k: missing }));
         var why = t("warn.why", {
           D: nf(D), weeks: weeksText(D),
           ratioPart: D > c ? t("warn.why.ratio", { ratio: nf(ratio, 1), c: nf(c, 1) }) : "",

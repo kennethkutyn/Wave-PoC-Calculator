@@ -69,16 +69,16 @@ PoC 12 weeks, 3 iterations, 8 opportunities, 30% accepted, 50% implemented, 3 da
 - Reference points for defaults: [average lift of A/B tests](https://blog.analytics-toolkit.com/2018/analysis-of-115-a-b-tests-average-lift-statistical-power/) and [experiment win rates](https://dl.acm.org/doi/pdf/10.1145/3534678.3539160).
 - This is an estimation aid, not a forecast.
 
-## Language toggle (EN / 日本語)
+## Language toggle (EN / 日本語 / 한국어)
 
-- The EN / 日本語 pill in the top-right of the header switches every user-facing string, including dynamic warnings, tooltips, the timeline, and number and unit formatting (日, 週間, 人, 件).
-- The choice is saved in `localStorage` (key `wavePocLang`). `?lang=ja` or `?lang=en` in the URL overrides it. `<html lang>` and the page title follow the selection.
-- All text lives in one dictionary, `STR.en` / `STR.ja`, near the top of the script in `index.html`. Placeholders use `{name}`, and plurals use `key_one` / `key_other` variants chosen by the `n` parameter. To add a string, add the same key to both languages and reference it with `data-i18n="key"` in the HTML or `t("key", params)` in JS.
-- Fonts: Inter first, then Noto Sans JP and the macOS and Windows Japanese system fonts. Japanese text uses strict line breaking so it wraps cleanly.
+- The EN / 日本語 / 한국어 pill in the top-right of the header switches every user-facing string, including dynamic warnings, tooltips, the timeline, and number and unit formatting (Japanese: 日, 週間, 人, 件; Korean: 일, 주, 명, 건).
+- The choice is saved in `localStorage` (key `wavePocLang`). `?lang=en`, `?lang=ja` or `?lang=ko` in the URL overrides it. `<html lang>` and the page title follow the selection.
+- All text lives in one dictionary, `STR.en` / `STR.ja` / `STR.ko`, near the top of the script in `index.html`. Placeholders use `{name}`, and plurals use `key_one` / `key_other` variants chosen by the `n` parameter. To add a string, add the same key to all three languages and reference it with `data-i18n="key"` in the HTML or `t("key", params)` in JS.
+- Fonts: Inter first, then Noto Sans JP and the macOS and Windows Japanese system fonts. Japanese text uses strict line breaking so it wraps cleanly. For Korean the stack is Inter, then Noto Sans KR, Apple SD Gothic Neo and Malgun Gothic, and Korean text uses `word-break: keep-all` so words are not split mid-syllable-block.
 - Product names (Amplitude, Wave) stay in English in both languages.
 
 ## Layout and breakpoints
 
 The page uses two columns (inputs | results) from 900 CSS px wide and up. Below 900 px it collapses to one column. The inputs column is a fluid `minmax(300px, 380px)`, and the results column is `minmax(0, 1fr)` so it can shrink. The previous breakpoint was 1180 px with a fixed 400 px sidebar. Any browser window whose CSS viewport was 1180 px or narrower rendered as one column. That includes a 1440 px display at 125% browser zoom, a window with docked DevTools, and Safari with a sidebar or split view.
 
-Screenshots in `screenshots/`: `wave-poc-calculator-desktop-en.png` and `wave-poc-calculator-desktop-ja.png`.
+Screenshots in `screenshots/`: `wave-poc-calculator-desktop-en.png`, `-ja.png` and `-ko.png`.
