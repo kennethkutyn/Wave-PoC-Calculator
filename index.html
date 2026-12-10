@@ -7,7 +7,7 @@
 <meta name="description" content="Estimate realistic metric impact from an Amplitude Wave proof-of-concept.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --blue: #0052f2;
@@ -27,7 +27,7 @@
   --orange-soft: #fff1e6;
   --green: #1f8151;
   --green-soft: #e8f5ee;
-  --font: "Gellix", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font: "Gellix", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans CJK JP", sans-serif;
   --radius-card: 20px;
 }
 * { box-sizing: border-box; }
@@ -48,7 +48,19 @@ h1, h2, h3, p { margin: 0; }
 .wrap { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
 
 .topbar { border-bottom: 1px solid var(--gray-20); }
-.topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; }
+.top-actions { display: flex; align-items: center; gap: 12px; }
+.lang { display: inline-flex; padding: 3px; border: 1px solid var(--gray-20); border-radius: 999px; background: var(--gray-10); }
+.lang-btn { appearance: none; border: 0; background: transparent; color: var(--gray-60); font: 600 13px/1 var(--font); height: 28px; padding: 0 12px; border-radius: 999px; cursor: pointer; transition: background .15s, color .15s; }
+.lang-btn:hover { color: #000; }
+.lang-btn[aria-pressed="true"] { background: #000; color: #fff; }
+.lang-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+html[lang="ja"] body { line-break: strict; word-break: normal; overflow-wrap: break-word; }
+html[lang="ja"] .hero h1 { font-size: 40px; line-height: 52px; letter-spacing: 0; font-weight: 700; }
+html[lang="ja"] .hero p { line-height: 30px; }
+html[lang="ja"] .help, html[lang="ja"] .tile .hint { line-height: 20px; }
+html[lang="ja"] .group-title { letter-spacing: .02em; }
+html[lang="ja"] .headline .big, html[lang="ja"] .tile .value, html[lang="ja"] .fstep .n, html[lang="ja"] .benefit .n { letter-spacing: 0; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; letter-spacing: -.2px; }
 .brand-mark { width: 26px; height: 26px; border-radius: 8px; background: var(--blue); position: relative; overflow: hidden; }
 .brand-mark::before, .brand-mark::after { content: ""; position: absolute; left: -20%; width: 140%; height: 10px; border-radius: 50%; border: 2.5px solid #fff; }
@@ -73,7 +85,7 @@ h1, h2, h3, p { margin: 0; }
 .hero h1 { font-size: 48px; line-height: 56px; letter-spacing: -.5px; font-weight: 600; max-width: 820px; }
 .hero p { margin-top: 16px; font-size: 18px; line-height: 28px; color: var(--gray-60); max-width: 760px; }
 
-.layout { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 32px; align-items: start; padding-bottom: 80px; }
+.layout { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 32px; align-items: start; padding-bottom: 80px; }
 
 .card { min-width: 0; background: var(--gray-10); border-radius: var(--radius-card); padding: 24px; }
 .card-white { background: #fff; border: 1px solid var(--gray-20); }
@@ -130,7 +142,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
 .benefit .t { font-size: 14px; font-weight: 600; margin-top: 2px; }
 .benefit .d { font-size: 13px; line-height: 18px; color: var(--gray-60); margin-top: 4px; }
 .benefit .f { font-size: 12px; line-height: 16px; color: var(--gray-50); margin-top: auto; padding-top: 8px; }
-.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
 .tile { background: var(--gray-10); border-radius: var(--radius-card); padding: 22px; display: flex; flex-direction: column; }
 .tile .label { font-size: 14px; font-weight: 600; color: var(--gray-60); }
 .tile .value { font-size: 36px; line-height: 44px; font-weight: 600; letter-spacing: -.5px; margin-top: 6px; font-variant-numeric: tabular-nums; }
@@ -210,18 +222,21 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
 .footer { border-top: 1px solid var(--gray-20); padding: 28px 0 48px; font-size: 13px; color: var(--gray-60); }
 .footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
 
-@media (max-width: 1180px) {
+@media (max-width: 960px) {
+  .headline { grid-template-columns: 1fr; padding: 22px; }
+  .headline .alt { border-left: 0; padding-left: 0; border-top: 1px solid rgba(255,255,255,.16); padding-top: 20px; }
+}
+@media (max-width: 899px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .inputs { position: static; max-height: none; }
-  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
   .wrap { padding: 0 16px; }
   .hero { padding: 36px 0 24px; }
   .hero h1 { font-size: 34px; line-height: 40px; }
+  html[lang="ja"] .hero h1 { font-size: 28px; line-height: 38px; }
+  .top-actions .btn { display: none; }
   .hero p { font-size: 16px; line-height: 24px; }
-  .headline { grid-template-columns: 1fr; padding: 22px; }
-  .headline .alt { border-left: 0; padding-left: 0; border-top: 1px solid rgba(255,255,255,.16); padding-top: 20px; }
   .headline .big { font-size: 48px; line-height: 56px; }
   .tiles { grid-template-columns: 1fr; }
   .card { padding: 18px; }
@@ -234,28 +249,34 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
 <header class="topbar">
   <div class="wrap">
     <div class="brand"><div class="brand-mark" aria-hidden="true"></div>Amplitude <span>Wave</span></div>
-    <a class="btn btn-dark btn-sm" href="https://amplitude.com/wave" target="_blank" rel="noopener">About Wave &rarr;</a>
+    <div class="top-actions">
+      <a class="btn btn-dark btn-sm" id="about" href="https://amplitude.com/wave" target="_blank" rel="noopener" data-i18n="header.about"></a>
+      <div class="lang" role="group" aria-label="Language" data-i18n-aria="lang.label">
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="ja" aria-pressed="false" lang="ja">日本語</button>
+      </div>
+    </div>
   </div>
 </header>
 
 <section class="hero">
   <div class="wrap">
-    <div class="eyebrow">PoC planning</div>
-    <h1>What impact can a Wave proof-of-concept realistically deliver?</h1>
-    <p>Set your PoC length, funnel and traffic, and get a conservative estimate of how many experiments will finish in time and how much they could move your key metric.</p>
+    <div class="eyebrow" data-i18n="hero.eyebrow"></div>
+    <h1 data-i18n="hero.title"></h1>
+    <p data-i18n="hero.intro"></p>
   </div>
 </section>
 
 <main class="wrap">
   <div class="layout">
 
-    <aside class="card inputs" aria-label="Inputs">
+    <aside class="card inputs" aria-label="Inputs" data-i18n-aria="inputs.aria">
       <div class="inputs-head">
         <div>
-          <h2 class="card-title">Inputs</h2>
-          <p class="card-sub">Everything recalculates as you type.</p>
+          <h2 class="card-title" data-i18n="inputs.title"></h2>
+          <p class="card-sub" data-i18n="inputs.sub"></p>
         </div>
-        <button class="btn btn-outline btn-sm" id="reset" type="button">Reset</button>
+        <button class="btn btn-outline btn-sm" id="reset" type="button" data-i18n="inputs.reset"></button>
       </div>
       <div id="inputs"></div>
     </aside>
@@ -264,70 +285,70 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
 
       <div class="headline">
         <div>
-          <div class="label">Expected uplift on your key metric, within the PoC</div>
+          <div class="label" data-i18n="headline.label"></div>
           <div class="big" id="h-main">&ndash;</div>
           <p class="expl" id="h-expl"></p>
           <div class="metric" id="h-metric"></div>
         </div>
         <div class="alt">
-          <div class="label">If all planned experiments complete</div>
+          <div class="label" data-i18n="headline.altLabel"></div>
           <div class="num" id="h-all">&ndash;</div>
           <p class="expl" id="h-all-expl"></p>
         </div>
       </div>
 
       <div class="card card-white benefits">
-        <h2 class="card-title">Additional benefits</h2>
-        <p class="card-sub">Beyond the headline uplift, based on experiments that complete within the PoC.</p>
+        <h2 class="card-title" data-i18n="benefits.title"></h2>
+        <p class="card-sub" data-i18n="benefits.sub"></p>
         <div class="benefit-grid" id="benefits"></div>
       </div>
 
       <div class="tiles">
         <div class="tile">
-          <div class="label">Wave iteration cycle</div>
+          <div class="label" data-i18n="tile.cycle.label"></div>
           <div class="value" id="t-cycle">&ndash;</div>
           <div class="sub" id="t-cycle-sub"></div>
-          <p class="hint">PoC length in days split evenly across the iterations (not rounded), so every cycle fits exactly in the PoC. Iteration k starts at (k &minus; 1) &times; cycle.</p>
+          <p class="hint" data-i18n="tile.cycle.hint"></p>
           <p class="fine" id="t-cycle-formula"></p>
         </div>
         <div class="tile">
-          <div class="label">Experiments planned</div>
+          <div class="label" data-i18n="tile.exp.label"></div>
           <div class="value" id="t-exp">&ndash;</div>
           <div class="sub" id="t-exp-sub"></div>
-          <p class="hint">Experiments per cycle &times; number of Wave iterations.</p>
+          <p class="hint" data-i18n="tile.exp.hint"></p>
           <p class="fine" id="t-exp-formula"></p>
         </div>
         <div class="tile">
-          <div class="label">Typical experiment duration</div>
+          <div class="label" data-i18n="tile.dur.label"></div>
           <div class="value" id="t-dur">&ndash;</div>
           <div class="sub" id="t-dur-sub"></div>
-          <p class="hint">Time to reach statistical significance at your traffic, rounded up to whole business cycles.</p>
+          <p class="hint" data-i18n="tile.dur.hint"></p>
           <p class="fine" id="t-dur-fine"></p>
         </div>
       </div>
 
       <div class="card card-white">
-        <h2 class="card-title">Per-cycle funnel</h2>
-        <p class="card-sub">What happens in each Wave iteration, from opportunity to running experiment.</p>
+        <h2 class="card-title" data-i18n="funnel.title"></h2>
+        <p class="card-sub" data-i18n="funnel.sub"></p>
         <div class="funnel" id="funnel"></div>
       </div>
 
       <div class="card card-white">
-        <h2 class="card-title">Warnings &amp; checks</h2>
-        <p class="card-sub">Will your experiments actually finish before the PoC ends?</p>
+        <h2 class="card-title" data-i18n="warn.title"></h2>
+        <p class="card-sub" data-i18n="warn.sub"></p>
         <div class="warnings" id="warnings"></div>
       </div>
 
       <div class="card card-white">
-        <h2 class="card-title">PoC timeline</h2>
-        <p class="card-sub">Per iteration: the Wave Investigation, then experiment implementation and run time. Experiments can overlap the next iteration.</p>
+        <h2 class="card-title" data-i18n="tl.title"></h2>
+        <p class="card-sub" data-i18n="tl.sub"></p>
         <div class="tl-scroll"><div class="tl" id="timeline"></div></div>
         <div class="legend">
-          <span><i class="l-wave"></i>Wave Investigation</span>
-          <span><i class="l-impl"></i>Experiment implementation</span>
-          <span><i class="l-ok"></i>Experiment run (finishes in PoC)</span>
-          <span><i class="l-late"></i>Implementation / run past PoC end</span>
-          <span><i class="l-poc"></i>PoC end</span>
+          <span><i class="l-wave"></i><span data-i18n="tl.wave"></span></span>
+          <span><i class="l-impl"></i><span data-i18n="tl.legend.impl"></span></span>
+          <span><i class="l-ok"></i><span data-i18n="tl.legend.ok"></span></span>
+          <span><i class="l-late"></i><span data-i18n="tl.legend.late"></span></span>
+          <span><i class="l-poc"></i><span data-i18n="tl.legend.poc"></span></span>
         </div>
         <p class="tl-note" id="tl-note"></p>
       </div>
@@ -338,8 +359,8 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
 
 <footer class="footer">
   <div class="wrap">
-    <span>An estimation aid, not a forecast. Results depend heavily on your inputs.</span>
-    <span>Methodology and formulas are in the README.</span>
+    <span data-i18n="footer.left"></span>
+    <span data-i18n="footer.right"></span>
   </div>
 </footer>
 
@@ -347,45 +368,342 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
 (function () {
   "use strict";
 
+  /* ------------------------------------------------------------------
+     Strings. Add a key to both "en" and "ja"; use {name} placeholders.
+     A key with "_one" / "_other" variants is pluralised by the numeric
+     "n" parameter (English only; Japanese uses the base key).
+     Values are trusted HTML authored here, parameters are numbers.
+     ------------------------------------------------------------------ */
+  var STR = {
+    en: {
+      "doc.title": "Wave PoC impact calculator",
+      "doc.description": "Estimate realistic metric impact from an Amplitude Wave proof-of-concept.",
+      "lang.label": "Language",
+      "header.about": "About Wave &rarr;",
+      "hero.eyebrow": "PoC planning",
+      "hero.title": "What impact can a Wave proof-of-concept realistically deliver?",
+      "hero.intro": "Set your PoC length, funnel and traffic, and get a conservative estimate of how many experiments will finish in time and how much they could move your key metric.",
+      "inputs.aria": "Inputs",
+      "inputs.title": "Inputs",
+      "inputs.sub": "Everything recalculates as you type.",
+      "inputs.reset": "Reset",
+      "headline.label": "Expected uplift on your key metric, within the PoC",
+      "headline.altLabel": "If all planned experiments complete",
+      "headline.expl_one": "{done} of {total} planned experiment finishes inside the PoC. Uplift = experiments \u00d7 win rate ({win}%) \u00d7 avg uplift ({upl}%) \u00d7 conservative factor ({cons}%).",
+      "headline.expl_other": "{done} of {total} planned experiments finish inside the PoC. Uplift = experiments \u00d7 win rate ({win}%) \u00d7 avg uplift ({upl}%) \u00d7 conservative factor ({cons}%).",
+      "headline.metric": "Key metric <b>{a}%</b> &rarr; <b>{b}%</b>",
+      "headline.all_one": "Upper bound if all {total} planned experiment could finish in time (about {wins} expected {winWord}, key metric {m}%).",
+      "headline.all_other": "Upper bound if all {total} planned experiments could finish in time (about {wins} expected {winWord}, key metric {m}%).",
+      "word.win_one": "win", "word.win_other": "wins",
+      "benefits.title": "Additional benefits",
+      "benefits.sub": "Beyond the headline uplift, based on experiments that complete within the PoC.",
+      "benefit.validated.t": "Validated learnings",
+      "benefit.validated.d": "Experiments reaching statistical significance, whether they win or lose.",
+      "benefit.validated.f_one": "round down(2 \u00d7 {w} winning experiment)",
+      "benefit.validated.f_other": "round down(2 \u00d7 {w} winning experiments)",
+      "benefit.avoided.t": "Negative experiences not shipped",
+      "benefit.avoided.d": "Changes that would have hurt the metric, caught before shipping.",
+      "benefit.avoided.f_one": "round down({w} winning experiment)",
+      "benefit.avoided.f_other": "round down({w} winning experiments)",
+      "benefit.accepted.t": "Total accepted opportunities",
+      "benefit.accepted.d": "Opportunities your team accepts to work on across all iterations.",
+      "benefit.accepted.f_one": "{a} per cycle \u00d7 {k} iteration",
+      "benefit.accepted.f_other": "{a} per cycle \u00d7 {k} iterations",
+      "tile.cycle.label": "Wave iteration cycle",
+      "tile.cycle.hint": "PoC length in days split evenly across the iterations (not rounded), so every cycle fits exactly in the PoC. Iteration k starts at (k &minus; 1) &times; cycle.",
+      "tile.cycle.formula": "<code>{p} \u00d7 7 / {k}</code> = {d} days. Formula: PoC weeks \u00d7 7 / iterations (not rounded).",
+      "tile.cycle.subWhole": "= {d} days",
+      "tile.cycle.subFrac": "(~{w} weeks)",
+      "tile.exp.label": "Experiments planned",
+      "tile.exp.hint": "Experiments per cycle \u00d7 number of Wave iterations.",
+      "tile.exp.none": "None planned",
+      "tile.exp.done": "{done} of {total} complete within PoC",
+      "tile.exp.formula_one": "<code>{per} per cycle \u00d7 {k} iteration</code> = {total}",
+      "tile.exp.formula_other": "<code>{per} per cycle \u00d7 {k} iterations</code> = {total}",
+      "tile.dur.label": "Typical experiment duration",
+      "tile.dur.hint": "Time to reach statistical significance at your traffic, rounded up to whole business cycles.",
+      "tile.dur.na": "Cannot be calculated",
+      "tile.dur.sub": "\u2248 {weeks} \u00b7 {n} users per variant",
+      "tile.dur.fine": "Two-sided test for two proportions: \u03b1 = 0.05, power = 80%, 50/50 split. Baseline {b}% &rarr; {p2}% ({u}% relative MDE). Daily traffic {d} split across two variants.{rounded}",
+      "tile.dur.rounded": " Raw {raw} d rounded up to a multiple of {bc} d.",
+      "u.week_one": "week", "u.week_other": "weeks",
+      "u.day_one": "day", "u.day_other": "days",
+      "u.experiment_one": "experiment", "u.experiment_other": "experiments",
+      "fmt.weeks_one": "{v} week", "fmt.weeks_other": "{v} weeks",
+      "fmt.day": "day {v}",
+      "problem.baseline0": "Baseline conversion rate is 0%, so there is nothing to measure.",
+      "problem.baseline100": "Baseline conversion rate is 100%, so no uplift is possible.",
+      "problem.uplift0": "Expected uplift is 0%, so the required sample size is unbounded.",
+      "problem.over100": "Baseline plus uplift exceeds 100% conversion, which is not possible.",
+      "problem.traffic0": "Weekly traffic is 0, so no experiment can reach a sample.",
+      "funnel.title": "Per-cycle funnel",
+      "funnel.sub": "What happens in each Wave iteration, from opportunity to running experiment.",
+      "funnel.opps": "Opportunities",
+      "funnel.oppsD": "uncovered by Wave each cycle",
+      "funnel.acc": "Accepted",
+      "funnel.accD": "round up({a} \u00d7 {p}%)",
+      "funnel.exp": "Experiments",
+      "funnel.expD": "round up({a} \u00d7 {p}%)",
+      "funnel.total_one": "Total over {k} iteration",
+      "funnel.total_other": "Total over {k} iterations",
+      "warn.title": "Warnings &amp; checks",
+      "warn.sub": "Will your experiments actually finish before the PoC ends?",
+      "warn.field": "<b>{label}:</b> {msg}",
+      "issue.nan": "Enter a number. Using {min} for now.",
+      "issue.min": "Minimum is {min}. Using {min}.",
+      "issue.max": "Maximum is {max}. Using {max}.",
+      "warn.noExp_one": "<b>No experiments are planned.</b> With these funnel settings each cycle produces {acc} accepted opportunity and 0 experiments, so there is no measurable impact.",
+      "warn.noExp_other": "<b>No experiments are planned.</b> With these funnel settings each cycle produces {acc} accepted opportunities and 0 experiments, so there is no measurable impact.",
+      "warn.noExp.sm": "Increase opportunities uncovered, the accepted share, or the share implemented as experiments.",
+      "warn.noDur": "<b>Experiment duration cannot be calculated.</b> {problem}",
+      "warn.noDur.sm": "No experiment is counted as completing within the PoC until this is fixed.",
+      "warn.allOk_one": "<b>All {total} planned experiment finishes before the PoC ends.</b>",
+      "warn.allOk_other": "<b>All {total} planned experiments finish before the PoC ends.</b>",
+      "warn.allOk.sm": "Last experiment ends on {day} of {poc}.",
+      "warn.none": "<b>None of the {total} planned experiments will finish within the PoC.</b>",
+      "warn.some": "<b>Only {done} of {total} planned experiments will finish within the PoC.</b>",
+      "warn.why": "Each experiment needs {D} days ({weeks}){ratioPart}. {who} end after PoC end (day {poc}){endPart}, so their results won't be ready.",
+      "warn.why.ratio": ", which is {ratio}\u00d7 the {c}-day iteration cycle",
+      "warn.why.end": ", ending on day {end}",
+      "warn.who.all_one": "Experiments from the only iteration",
+      "warn.who.all_other": "Experiments from all {k} iterations",
+      "warn.who.last_one": "Experiments from the last iteration",
+      "warn.who.last_other": "Experiments from the last {k} iterations",
+      "warn.extend": "<b>To complete every experiment</b>, the PoC would need to run until about day {d} ({weeks}, {x} days beyond the current end).",
+      "warn.extend.sm": "Or reduce duration with more traffic, a higher baseline, or a larger expected uplift.",
+      "warn.implLong": "<b>Implementation ({n} days) is longer than the iteration cycle ({c} days).</b>",
+      "warn.implLong.sm": "Experiments start after the next Wave iteration has already begun.",
+      "warn.zeroAcc": "<b>0 opportunities accepted per cycle.</b> Raise the accepted share to move opportunities into the funnel.",
+      "warn.noIssues": "<b>No issues found.</b>",
+      "tl.title": "PoC timeline",
+      "tl.sub": "Per iteration: the Wave Investigation, then experiment implementation and run time. Experiments can overlap the next iteration.",
+      "tl.week": "Week",
+      "tl.iteration": "Iteration {n}",
+      "tl.wave": "Wave Investigation",
+      "tl.base": "Experiment implementation + run time",
+      "tl.legend.impl": "Experiment implementation",
+      "tl.legend.ok": "Experiment run (finishes in PoC)",
+      "tl.legend.late": "Implementation / run past PoC end",
+      "tl.legend.poc": "PoC end",
+      "tl.pocFlag": "PoC end &middot; {v}",
+      "tl.waveTitle": "{wave}: {a} to {b}",
+      "tl.baseTitle": "{base}: {a} to {b} (implementation {i} d, then run {r} d){late}",
+      "tl.baseTitle.late": ". Ends after PoC end (day {poc})",
+      "tl.starts": "Starts {a} (beyond chart)",
+      "tl.noExp": "No experiments this cycle",
+      "tl.durUnknown": "Duration unknown",
+      "tl.note": "Chart spans {weeks} ({d} days).",
+      "tl.note.clip": " Some bars continue past the right edge; hover a bar for exact dates.",
+      "footer.left": "An estimation aid, not a forecast. Results depend heavily on your inputs.",
+      "footer.right": "Methodology and formulas are in the README.",
+      "g.0": "PoC setup", "g.1": "Opportunity funnel", "g.2": "Traffic & metric", "g.3": "Outcome assumptions",
+      "f.pocWeeks.label": "PoC length", "f.pocWeeks.unit": "weeks",
+      "f.pocWeeks.help": "Total duration of the proof-of-concept, from kickoff to readout.",
+      "f.iterations.label": "Number of Wave iterations", "f.iterations.unit": "",
+      "f.iterations.help": "How many times Wave surfaces a fresh batch of opportunities during the PoC (minimum 1).",
+      "f.opps.label": "Opportunities uncovered per cycle", "f.opps.unit": "",
+      "f.opps.help": "How many opportunities Wave surfaces in each iteration.",
+      "f.accPct.label": "Opportunities accepted",
+      "f.accPct.help": "Share your team accepts to work on. Accepted = round up(opportunities \u00d7 %).",
+      "f.expPct.label": "Accepted opportunities run as experiments",
+      "f.expPct.help": "Share of accepted items implemented and tested. Experiments = round up(accepted \u00d7 %).",
+      "f.implDays.label": "Days to implement an experiment", "f.implDays.unit": "days",
+      "f.implDays.help": "Build and ship time between an iteration starting and its experiments going live.",
+      "f.weekly.label": "Weekly traffic through the app", "f.weekly.unit": "users",
+      "f.weekly.help": "Users per week who reach the part of the product being tested.",
+      "f.baseline.label": "Baseline conversion rate of key metric", "f.baseline.unit": "%",
+      "f.baseline.help": "Current conversion rate of the metric your experiments target.",
+      "f.bizCycle.label": "Business cycle", "f.bizCycle.unit": "days",
+      "f.bizCycle.help": "Experiments run in whole multiples of this, to cover full weekly (or monthly) behaviour.",
+      "f.uplift.label": "Expected uplift per winning experiment", "f.uplift.unit": "% rel.",
+      "f.uplift.help": "Average relative lift on the primary metric of an experiment, also used as the detectable effect.",
+      "f.uplift.link": "Reference: 115 A/B tests",
+      "f.winRate.label": "Average win rate on experiments",
+      "f.winRate.help": "Share of experiments that produce a statistically significant win.",
+      "f.winRate.link": "Reference: ACM KDD 2022",
+      "f.conservative.label": "Conservative factor", "f.conservative.unit": "%",
+      "f.conservative.help": "Haircut applied to the expected uplift to account for decay, overlap and novelty effects. Industry default is 30-50%."
+    },
+
+    ja: {
+      "doc.title": "Wave PoC インパクト試算ツール",
+      "doc.description": "Amplitude Wave の PoC（概念実証）で見込める指標へのインパクトを、現実的に試算します。",
+      "lang.label": "言語",
+      "header.about": "Waveについて &rarr;",
+      "hero.eyebrow": "PoC計画",
+      "hero.title": "WaveのPoC（概念実証）で、現実的にどの程度の成果が見込めるか",
+      "hero.intro": "PoC期間、機会のファネル、トラフィックを入力すると、期間内に完了する実験の数と、主要指標をどの程度改善できるかを保守的に試算します。",
+      "inputs.aria": "入力項目",
+      "inputs.title": "入力",
+      "inputs.sub": "入力内容は即時に再計算されます。",
+      "inputs.reset": "リセット",
+      "headline.label": "PoC期間内に見込まれる主要指標の改善率（リフト）",
+      "headline.altLabel": "計画した実験がすべて完了した場合",
+      "headline.expl": "計画した{total}件の実験のうち、PoC期間内に完了するのは{done}件です。改善率 ＝ 完了実験数 × 勝率（{win}%）× 平均リフト（{upl}%）× 保守係数（{cons}%）。",
+      "headline.metric": "主要指標 <b>{a}%</b> &rarr; <b>{b}%</b>",
+      "headline.all": "計画した{total}件の実験がすべて期間内に完了した場合の上限値です（勝ち実験は約{wins}件、主要指標は{m}%を想定）。",
+      "benefits.title": "追加で得られる効果",
+      "benefits.sub": "主要指標の改善に加えて得られる効果です（PoC期間内に完了する実験が対象）。",
+      "benefit.validated.t": "検証済みの学び",
+      "benefit.validated.d": "勝ち・負けを問わず、統計的有意性に到達した実験の数。",
+      "benefit.validated.f": "切り捨て(2 × 勝ち実験{w}件)",
+      "benefit.avoided.t": "リリースを回避できた悪影響のある変更",
+      "benefit.avoided.d": "指標を悪化させていたはずの変更を、リリース前に検出できた件数。",
+      "benefit.avoided.f": "切り捨て(勝ち実験{w}件)",
+      "benefit.accepted.t": "承認された機会の総数",
+      "benefit.accepted.d": "全イテレーションを通じて、チームが着手すると決めた機会の数。",
+      "benefit.accepted.f": "1サイクル{a}件 × {k}回",
+      "tile.cycle.label": "Waveのイテレーション周期",
+      "tile.cycle.hint": "PoC期間（日数）をイテレーション数で均等に分割します（丸めなし）。すべてのサイクルがPoC期間にぴったり収まります。k回目のイテレーションは (k &minus; 1) &times; 周期 の日に開始します。",
+      "tile.cycle.formula": "<code>{p} × 7 ÷ {k}</code> ＝ {d}日。計算式：PoC週数 × 7 ÷ イテレーション数（丸めなし）。",
+      "tile.cycle.subWhole": "＝ {d}日",
+      "tile.cycle.subFrac": "（約{w}週間）",
+      "tile.exp.label": "計画する実験数",
+      "tile.exp.hint": "1サイクルあたりの実験数 × Waveのイテレーション数。",
+      "tile.exp.none": "計画なし",
+      "tile.exp.done": "{total}件中{done}件がPoC期間内に完了",
+      "tile.exp.formula": "<code>1サイクル{per}件 × {k}回</code> ＝ {total}",
+      "tile.dur.label": "実験の標準的な実施期間",
+      "tile.dur.hint": "現在のトラフィックで統計的有意性に到達するまでの期間（ビジネスサイクルの整数倍に切り上げ）。",
+      "tile.dur.na": "算出できません",
+      "tile.dur.sub": "約{weeks} · 1バリアントあたり{n}人",
+      "tile.dur.fine": "2群の比率に対する両側検定：有意水準 α = 0.05、検出力 80%、50/50の配分。ベースライン {b}% &rarr; {p2}%（相対MDE {u}%）。1日あたり{d}人のトラフィックを2つのバリアントに配分。{rounded}",
+      "tile.dur.rounded": "算出値{raw}日をビジネスサイクル（{bc}日）の整数倍に切り上げ。",
+      "u.week": "週間", "u.day": "日", "u.experiment": "件",
+      "fmt.weeks": "{v}週間",
+      "fmt.day": "{v}日目",
+      "problem.baseline0": "ベースラインのコンバージョン率が0%のため、計測対象がありません。",
+      "problem.baseline100": "ベースラインのコンバージョン率が100%のため、これ以上の改善はできません。",
+      "problem.uplift0": "期待リフトが0%のため、必要なサンプルサイズが無限大になります。",
+      "problem.over100": "ベースラインとリフトの合計が100%を超えており、成立しません。",
+      "problem.traffic0": "週間トラフィックが0のため、どの実験もサンプルサイズに到達できません。",
+      "funnel.title": "サイクルごとのファネル",
+      "funnel.sub": "各Waveイテレーションで、機会の発見から実験の実施までに起きること。",
+      "funnel.opps": "機会",
+      "funnel.oppsD": "サイクルごとにWaveが発見",
+      "funnel.acc": "承認",
+      "funnel.accD": "切り上げ({a} × {p}%)",
+      "funnel.exp": "実験",
+      "funnel.expD": "切り上げ({a} × {p}%)",
+      "funnel.total": "{k}回のイテレーション合計",
+      "warn.title": "警告とチェック",
+      "warn.sub": "PoCの終了までに、実験は実際に完了するでしょうか。",
+      "warn.field": "<b>{label}：</b>{msg}",
+      "issue.nan": "数値を入力してください。現在は{min}を使用しています。",
+      "issue.min": "最小値は{min}です。{min}を使用しています。",
+      "issue.max": "最大値は{max}です。{max}を使用しています。",
+      "warn.noExp": "<b>実験が計画されていません。</b>現在のファネル設定では、1サイクルあたりに承認される機会は{acc}件、実験は0件となるため、測定可能な効果は見込めません。",
+      "warn.noExp.sm": "発見される機会の数、承認の割合、または実験として実施する割合を引き上げてください。",
+      "warn.noDur": "<b>実験の実施期間を算出できません。</b>{problem}",
+      "warn.noDur.sm": "この問題が解消されるまで、PoC期間内に完了する実験は0件として扱われます。",
+      "warn.allOk": "<b>計画した{total}件の実験は、すべてPoC終了前に完了します。</b>",
+      "warn.allOk.sm": "最後の実験は{day}に終了します（PoC期間：{poc}日間）。",
+      "warn.none": "<b>計画した{total}件の実験のうち、PoC期間内に完了するものはありません。</b>",
+      "warn.some": "<b>計画した{total}件の実験のうち、PoC期間内に完了するのは{done}件のみです。</b>",
+      "warn.why": "各実験には{D}日（{weeks}）が必要です{ratioPart}。{who}の実験はPoC終了（{poc}日目）より後に終わる{endPart}ため、結果はPoC期間内に間に合いません。",
+      "warn.why.ratio": "（イテレーション周期{c}日の{ratio}倍）",
+      "warn.why.end": "（{end}日目に終了）",
+      "warn.who.all": "全{k}回のイテレーション",
+      "warn.who.last": "直近{k}回のイテレーション",
+      "warn.who.last1": "最後のイテレーション",
+      "warn.who.only": "唯一のイテレーション",
+      "warn.extend": "<b>すべての実験を完了させるには</b>、PoCを約{d}日目（{weeks}）まで実施する必要があります。現在の終了日より{x}日の延長となります。",
+      "warn.extend.sm": "または、トラフィックの増加、ベースラインの引き上げ、期待リフトの拡大によって、実施期間を短縮してください。",
+      "warn.implLong": "<b>実装期間（{n}日）がイテレーション周期（{c}日）より長くなっています。</b>",
+      "warn.implLong.sm": "実験は、次のWaveイテレーションが始まった後に開始されます。",
+      "warn.zeroAcc": "<b>1サイクルあたりに承認される機会が0件です。</b>承認の割合を引き上げて、機会をファネルに流し込んでください。",
+      "warn.noIssues": "<b>問題は見つかりませんでした。</b>",
+      "tl.title": "PoCタイムライン",
+      "tl.sub": "イテレーションごとに、Waveによる調査、続いて実験の実装と実施期間を表示します。実験は次のイテレーションと重なる場合があります。",
+      "tl.week": "週",
+      "tl.iteration": "イテレーション{n}",
+      "tl.wave": "Wave調査",
+      "tl.base": "実験の実装 + 実施期間",
+      "tl.legend.impl": "実験の実装",
+      "tl.legend.ok": "実験の実施（PoC期間内に完了）",
+      "tl.legend.late": "PoC終了後にずれ込む実装・実施",
+      "tl.legend.poc": "PoC終了",
+      "tl.pocFlag": "PoC終了 &middot; {v}",
+      "tl.waveTitle": "{wave}：{a}〜{b}",
+      "tl.baseTitle": "{base}：{a}〜{b}（実装{i}日 → 実施{r}日）{late}",
+      "tl.baseTitle.late": "。PoC終了（{poc}日目）後に終了",
+      "tl.starts": "{a}に開始（表示範囲外）",
+      "tl.noExp": "このサイクルでは実験なし",
+      "tl.durUnknown": "実施期間を算出できません",
+      "tl.note": "グラフの表示範囲：{weeks}（{d}日間）。",
+      "tl.note.clip": "一部のバーは右端を超えて続きます。正確な日付は、バーにカーソルを合わせて確認してください。",
+      "footer.left": "本ツールは試算の補助であり、予測ではありません。結果は入力値に大きく左右されます。",
+      "footer.right": "算出方法と計算式はREADMEに記載しています。",
+      "g.0": "PoCの設定", "g.1": "機会のファネル", "g.2": "トラフィックと指標", "g.3": "成果に関する前提",
+      "f.pocWeeks.label": "PoC期間", "f.pocWeeks.unit": "週",
+      "f.pocWeeks.help": "キックオフから結果報告までの、PoC全体の期間。",
+      "f.iterations.label": "Waveのイテレーション数", "f.iterations.unit": "回",
+      "f.iterations.help": "PoC期間中に、Waveが新しい機会の一覧を提示する回数（最小1）。",
+      "f.opps.label": "サイクルごとに発見される機会の数", "f.opps.unit": "件",
+      "f.opps.help": "各イテレーションでWaveが提示する機会の数。",
+      "f.accPct.label": "承認される機会の割合",
+      "f.accPct.help": "チームが着手すると決める機会の割合。承認数 ＝ 切り上げ(機会数 × 割合)。",
+      "f.expPct.label": "実験として実施する承認済み機会の割合",
+      "f.expPct.help": "承認された機会のうち、実装してA/Bテストで検証する割合。実験数 ＝ 切り上げ(承認数 × 割合)。",
+      "f.implDays.label": "実験の実装にかかる日数", "f.implDays.unit": "日",
+      "f.implDays.help": "イテレーションの開始から、実験が公開されるまでの開発・リリースに要する日数。",
+      "f.weekly.label": "アプリの週間トラフィック", "f.weekly.unit": "人",
+      "f.weekly.help": "テスト対象の画面・機能に到達する、1週間あたりのユーザー数。",
+      "f.baseline.label": "主要指標のベースラインのコンバージョン率", "f.baseline.unit": "%",
+      "f.baseline.help": "実験が対象とする指標の、現在のコンバージョン率。",
+      "f.bizCycle.label": "ビジネスサイクル", "f.bizCycle.unit": "日",
+      "f.bizCycle.help": "週次（または月次）の行動パターンを一巡して計測できるよう、実験はこの日数の整数倍で実施します。",
+      "f.uplift.label": "勝ち実験あたりの期待リフト", "f.uplift.unit": "%（相対）",
+      "f.uplift.help": "実験の主要指標に対する平均的な相対リフト（改善率）。検出したい最小効果（MDE）としても使用します。",
+      "f.uplift.link": "参考：115件のA/Bテストの分析",
+      "f.winRate.label": "実験の平均勝率",
+      "f.winRate.help": "統計的に有意な改善（勝ち）となる実験の割合。",
+      "f.winRate.link": "参考：ACM KDD 2022",
+      "f.conservative.label": "保守係数", "f.conservative.unit": "%",
+      "f.conservative.help": "効果の逓減、施策間の重複、新奇性効果を見込み、期待リフトを割り引く係数。業界の目安は30〜50%です。"
+    }
+  };
+
+  var LANG = "en";
+  var LOCALES = { en: "en-US", ja: "ja-JP" };
+
+  function t(key, p) {
+    var n = p && p.n;
+    var sfx = n === undefined ? null : (n === 1 ? "_one" : "_other");
+    var s;
+    var tries = sfx ? [LANG, key + sfx, LANG, key, "en", key + sfx, "en", key] : [LANG, key, "en", key];
+    for (var i = 0; i < tries.length; i += 2) {
+      if (STR[tries[i]][tries[i + 1]] !== undefined) { s = STR[tries[i]][tries[i + 1]]; break; }
+    }
+    if (s === undefined) return key;
+    return s.replace(/\{(\w+)\}/g, function (m, k) { return p && p[k] !== undefined ? p[k] : m; });
+  }
+
   var Z_ALPHA = 1.959964;
   var Z_BETA = 0.841621;
   var LINK_UPLIFT = "https://blog.analytics-toolkit.com/2018/analysis-of-115-a-b-tests-average-lift-statistical-power/";
   var LINK_WIN = "https://dl.acm.org/doi/pdf/10.1145/3534678.3539160";
 
   var GROUPS = [
-    { title: "PoC setup", fields: [
-      { id: "pocWeeks", label: "PoC length", unit: "weeks", def: 12, min: 1, max: 520, step: 1, int: true,
-        help: "Total duration of the proof-of-concept, from kickoff to readout." },
-      { id: "iterations", label: "Number of Wave iterations", unit: "", def: 3, min: 1, max: 100, step: 1, int: true,
-        help: "How many times Wave surfaces a fresh batch of opportunities during the PoC (minimum 1)." }
+    { fields: [
+      { id: "pocWeeks", unit: true, def: 12, min: 1, max: 520, step: 1, int: true },
+      { id: "iterations", unit: true, def: 3, min: 1, max: 100, step: 1, int: true }
     ]},
-    { title: "Opportunity funnel", fields: [
-      { id: "opps", label: "Opportunities uncovered per cycle", unit: "", def: 8, min: 0, max: 1000, step: 1, int: true,
-        help: "How many opportunities Wave surfaces in each iteration." },
-      { id: "accPct", label: "Opportunities accepted", slider: true, def: 30, min: 0, max: 100, step: 1,
-        help: "Share your team accepts to work on. Accepted = round up(opportunities \u00d7 %)." },
-      { id: "expPct", label: "Accepted opportunities run as experiments", slider: true, def: 50, min: 0, max: 100, step: 1,
-        help: "Share of accepted items implemented and tested. Experiments = round up(accepted \u00d7 %)." },
-      { id: "implDays", label: "Days to implement an experiment", unit: "days", def: 3, min: 0, max: 365, step: 1, int: true,
-        help: "Build and ship time between an iteration starting and its experiments going live." }
+    { fields: [
+      { id: "opps", unit: true, def: 8, min: 0, max: 1000, step: 1, int: true },
+      { id: "accPct", slider: true, def: 30, min: 0, max: 100, step: 1 },
+      { id: "expPct", slider: true, def: 50, min: 0, max: 100, step: 1 },
+      { id: "implDays", unit: true, def: 3, min: 0, max: 365, step: 1, int: true }
     ]},
-    { title: "Traffic & metric", fields: [
-      { id: "weekly", label: "Weekly traffic through the app", unit: "users", def: 40000, min: 0, max: 1e9, step: 100, int: true,
-        help: "Users per week who reach the part of the product being tested." },
-      { id: "baseline", label: "Baseline conversion rate of key metric", unit: "%", def: 10, min: 0, max: 100, step: 0.1,
-        help: "Current conversion rate of the metric your experiments target." },
-      { id: "bizCycle", label: "Business cycle", unit: "days", def: 7, min: 1, max: 365, step: 1, int: true,
-        help: "Experiments run in whole multiples of this, to cover full weekly (or monthly) behaviour." }
+    { fields: [
+      { id: "weekly", unit: true, def: 40000, min: 0, max: 1e9, step: 100, int: true },
+      { id: "baseline", unit: true, def: 10, min: 0, max: 100, step: 0.1 },
+      { id: "bizCycle", unit: true, def: 7, min: 1, max: 365, step: 1, int: true }
     ]},
-    { title: "Outcome assumptions", fields: [
-      { id: "uplift", label: "Expected uplift per winning experiment", unit: "% rel.", def: 4, min: 0, max: 1000, step: 0.1,
-        help: "Average relative lift on the primary metric of an experiment, also used as the detectable effect.",
-        link: LINK_UPLIFT, linkText: "Reference: 115 A/B tests" },
-      { id: "winRate", label: "Average win rate on experiments", slider: true, def: 20, min: 0, max: 100, step: 1,
-        help: "Share of experiments that produce a statistically significant win.",
-        link: LINK_WIN, linkText: "Reference: ACM KDD 2022" },
-      { id: "conservative", label: "Conservative factor", unit: "%", def: 50, min: 0, max: 100, step: 1, int: true,
-        help: "Haircut applied to the expected uplift to account for decay, overlap and novelty effects. Industry default is 30-50%." }
+    { fields: [
+      { id: "uplift", unit: true, def: 4, min: 0, max: 1000, step: 0.1, link: LINK_UPLIFT },
+      { id: "winRate", slider: true, def: 20, min: 0, max: 100, step: 1, link: LINK_WIN },
+      { id: "conservative", unit: true, def: 50, min: 0, max: 100, step: 1, int: true }
     ]}
   ];
 
@@ -395,10 +713,10 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
   function clampInfo(f, raw) {
     var s = String(raw == null ? "" : raw).trim();
     var n = s === "" ? NaN : Number(s);
-    if (!isFinite(n)) return { value: f.min, issue: "Enter a number. Using " + f.min + " for now." };
+    if (!isFinite(n)) return { value: f.min, issue: { key: "issue.nan", p: { min: f.min } } };
     if (f.int) n = Math.round(n);
-    if (n < f.min) return { value: f.min, issue: "Minimum is " + f.min + ". Using " + f.min + "." };
-    if (n > f.max) return { value: f.max, issue: "Maximum is " + f.max.toLocaleString("en-US") + ". Using " + f.max.toLocaleString("en-US") + "." };
+    if (n < f.min) return { value: f.min, issue: { key: "issue.min", p: { min: f.min } } };
+    if (n > f.max) return { value: f.max, issue: { key: "issue.max", p: { max: nf(f.max) } } };
     return { value: n, issue: null };
   }
 
@@ -431,11 +749,11 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
     var p2 = p1 * (1 + rel);
     r.p1 = p1; r.p2 = p2;
     r.durationProblem = null;
-    if (!(p1 > 0)) r.durationProblem = "Baseline conversion rate is 0%, so there is nothing to measure.";
-    else if (p1 >= 1) r.durationProblem = "Baseline conversion rate is 100%, so no uplift is possible.";
-    else if (!(rel > 0)) r.durationProblem = "Expected uplift is 0%, so the required sample size is unbounded.";
-    else if (p2 >= 1) r.durationProblem = "Baseline plus uplift exceeds 100% conversion, which is not possible.";
-    else if (!(v.weekly > 0)) r.durationProblem = "Weekly traffic is 0, so no experiment can reach a sample.";
+    if (!(p1 > 0)) r.durationProblem = "problem.baseline0";
+    else if (p1 >= 1) r.durationProblem = "problem.baseline100";
+    else if (!(rel > 0)) r.durationProblem = "problem.uplift0";
+    else if (p2 >= 1) r.durationProblem = "problem.over100";
+    else if (!(v.weekly > 0)) r.durationProblem = "problem.traffic0";
 
     r.samplePerVariant = null; r.rawDays = null; r.durationDays = null;
     if (!r.durationProblem) {
@@ -467,40 +785,41 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
   }
 
   function nf(n, d) {
-    return Number(n).toLocaleString("en-US", { maximumFractionDigits: d == null ? 0 : d, minimumFractionDigits: 0 });
+    return Number(n).toLocaleString(LOCALES[LANG], { maximumFractionDigits: d == null ? 0 : d, minimumFractionDigits: 0 });
   }
   function pct(n) {
     var d = n === 0 ? 0 : n < 0.1 ? 3 : n < 10 ? 2 : 1;
     return nf(n, d);
   }
-  function plural(n, one, many) { return n === 1 ? one : (many || one + "s"); }
   function el(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   function buildInputs() {
     var html = "";
-    GROUPS.forEach(function (g) {
-      html += '<div class="group"><div class="group-title">' + esc(g.title) + "</div>";
+    GROUPS.forEach(function (g, gi) {
+      html += '<div class="group"><div class="group-title" data-i18n="g.' + gi + '"></div>';
       g.fields.forEach(function (f) {
-        html += '<div class="field" id="f-' + f.id + '" title="' + esc(f.help) + '">';
-        html += '<div class="field-top"><label for="' + f.id + '">' + esc(f.label) + "</label>";
+        html += '<div class="field" id="f-' + f.id + '" data-i18n-title="f.' + f.id + '.help">';
+        html += '<div class="field-top"><label for="' + f.id + '" data-i18n="f.' + f.id + '.label"></label>';
         if (f.slider) html += '<span class="readout" id="ro-' + f.id + '"></span>';
         html += "</div>";
         if (f.slider) {
           html += '<input type="range" id="' + f.id + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + f.def + '">';
         } else {
           html += '<div class="control"><input type="number" inputmode="decimal" id="' + f.id + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + f.def + '">' +
-                  (f.unit ? '<span class="unit">' + esc(f.unit) + "</span>" : "") + "</div>";
+                  (f.unit ? '<span class="unit" data-i18n="f.' + f.id + '.unit"></span>' : "") + "</div>";
         }
         html += '<div class="field-err" id="err-' + f.id + '"></div>';
-        html += '<p class="help">' + esc(f.help);
-        if (f.link) html += ' <a href="' + f.link + '" target="_blank" rel="noopener">' + esc(f.linkText) + " &#8599;</a>";
+        html += '<p class="help"><span data-i18n="f.' + f.id + '.help"></span>';
+        if (f.link) html += ' <a href="' + f.link + '" target="_blank" rel="noopener"><span data-i18n="f.' + f.id + '.link"></span> &#8599;</a>';
         html += "</p></div>";
       });
       html += "</div>";
     });
     el("inputs").innerHTML = html;
   }
+
+  function issueText(issue) { return t(issue.key, issue.p); }
 
   function readValues() {
     var v = {};
@@ -509,10 +828,8 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
       var info = clampInfo(f, inp.value);
       v[f.id] = info.value;
       var box = el("f-" + f.id);
-      if (info.issue && document.activeElement !== inp) {
-        box.classList.add("invalid"); el("err-" + f.id).textContent = info.issue;
-      } else if (info.issue) {
-        box.classList.add("invalid"); el("err-" + f.id).textContent = info.issue;
+      if (info.issue) {
+        box.classList.add("invalid"); el("err-" + f.id).textContent = issueText(info.issue);
       } else {
         box.classList.remove("invalid"); el("err-" + f.id).textContent = "";
       }
@@ -525,10 +842,30 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
     return v;
   }
 
-  function dayLabel(d) { return "day " + nf(d, 1); }
+  function dayLabel(d) { return t("fmt.day", { v: nf(d, 1) }); }
   function weeksText(days) {
     var w = days / 7;
-    return nf(w, w === Math.round(w) ? 0 : 1) + " " + plural(w === 1 ? 1 : 2, "week");
+    return t("fmt.weeks", { n: w, v: nf(w, w === Math.round(w) ? 0 : 1) });
+  }
+  function unit(key, n) { return t("u." + key, { n: n }); }
+
+  function applyStatic() {
+    document.documentElement.lang = LANG;
+    document.title = t("doc.title");
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute("content", t("doc.description"));
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (node) {
+      node.innerHTML = t(node.getAttribute("data-i18n"));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-title]"), function (node) {
+      node.setAttribute("title", t(node.getAttribute("data-i18n-title")));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-aria]"), function (node) {
+      node.setAttribute("aria-label", t(node.getAttribute("data-i18n-aria")));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".lang-btn"), function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-lang") === LANG ? "true" : "false");
+    });
   }
 
   function render() {
@@ -538,41 +875,41 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
     var T = r.totalExperiments;
 
     el("h-main").innerHTML = pct(r.upliftDone) + "<small>%</small>";
-    el("h-expl").textContent = r.completedExperiments + " of " + T + " planned " + plural(T, "experiment") + " finish inside the PoC. Uplift = experiments \u00d7 win rate (" + v.winRate + "%) \u00d7 avg uplift (" + nf(v.uplift, 2) + "%) \u00d7 conservative factor (" + v.conservative + "%).";
-    var baseNow = v.baseline, baseAfter = v.baseline * (1 + r.upliftDone / 100);
-    el("h-metric").innerHTML = 'Key metric <b>' + nf(baseNow, 2) + '%</b> &rarr; <b>' + nf(baseAfter, 2) + '%</b>';
+    el("h-expl").textContent = t("headline.expl", { n: T, done: r.completedExperiments, total: T, win: v.winRate, upl: nf(v.uplift, 2), cons: v.conservative });
+    var baseAfter = v.baseline * (1 + r.upliftDone / 100);
+    el("h-metric").innerHTML = t("headline.metric", { a: nf(v.baseline, 2), b: nf(baseAfter, 2) });
     el("h-all").innerHTML = pct(r.upliftAll) + "<small>%</small>";
-    el("h-all-expl").textContent = "Upper bound if all " + T + " planned " + plural(T, "experiment") + " could finish in time (about " + nf(r.expectedWinsAll, 1) + " expected " + plural(r.expectedWinsAll === 1 ? 1 : 2, "win") + ", key metric " + nf(v.baseline * (1 + r.upliftAll / 100), 2) + "%).";
+    el("h-all-expl").textContent = t("headline.all", { n: T, total: T, wins: nf(r.expectedWinsAll, 1), winWord: t("word.win", { n: r.expectedWinsAll }), m: nf(v.baseline * (1 + r.upliftAll / 100), 2) });
 
     if (r.cycleWhole) {
-      el("t-cycle").innerHTML = r.cycleWeeks + " <small>" + plural(r.cycleWeeks, "week") + "</small>";
-      el("t-cycle-sub").textContent = "= " + nf(r.cycleDays, 1) + " days";
+      el("t-cycle").innerHTML = r.cycleWeeks + " <small>" + unit("week", r.cycleWeeks) + "</small>";
+      el("t-cycle-sub").textContent = t("tile.cycle.subWhole", { d: nf(r.cycleDays, 1) });
     } else {
-      el("t-cycle").innerHTML = nf(r.cycleDays, 1) + " <small>" + plural(r.cycleDays === 1 ? 1 : 2, "day") + "</small>";
-      el("t-cycle-sub").textContent = "(~" + nf(r.cycleWeeks, 1) + " weeks)";
+      el("t-cycle").innerHTML = nf(r.cycleDays, 1) + " <small>" + unit("day", r.cycleDays === 1 ? 1 : 2) + "</small>";
+      el("t-cycle-sub").textContent = t("tile.cycle.subFrac", { w: nf(r.cycleWeeks, 1) });
     }
-    el("t-cycle-formula").innerHTML = "<code>" + v.pocWeeks + " \u00d7 7 / " + N + "</code> = " + nf(r.cycleDays, 1) + " days. Formula: PoC weeks \u00d7 7 / iterations (not rounded).";
+    el("t-cycle-formula").innerHTML = t("tile.cycle.formula", { p: v.pocWeeks, k: N, d: nf(r.cycleDays, 1) });
 
-    el("t-exp").innerHTML = nf(T) + " <small>" + plural(T, "experiment") + "</small>";
+    el("t-exp").innerHTML = nf(T) + " <small>" + unit("experiment", T) + "</small>";
     var sub = el("t-exp-sub");
-    if (T === 0) { sub.textContent = "None planned"; sub.className = "sub bad"; }
+    if (T === 0) { sub.textContent = t("tile.exp.none"); sub.className = "sub bad"; }
     else {
-      sub.textContent = r.completedExperiments + " of " + T + " complete within PoC";
+      sub.textContent = t("tile.exp.done", { done: r.completedExperiments, total: T });
       sub.className = "sub " + (r.completedExperiments === T ? "good" : r.completedExperiments === 0 ? "bad" : "");
     }
-    el("t-exp-formula").innerHTML = "<code>" + r.perCycleExperiments + " per cycle \u00d7 " + N + " " + plural(N, "iteration") + "</code> = " + nf(T);
+    el("t-exp-formula").innerHTML = t("tile.exp.formula", { n: N, per: r.perCycleExperiments, k: N, total: nf(T) });
 
     if (r.durationProblem) {
       el("t-dur").innerHTML = "&ndash;";
-      el("t-dur-sub").textContent = "Cannot be calculated";
+      el("t-dur-sub").textContent = t("tile.dur.na");
       el("t-dur-sub").className = "sub bad";
-      el("t-dur-fine").textContent = r.durationProblem;
+      el("t-dur-fine").textContent = t(r.durationProblem);
     } else {
-      el("t-dur").innerHTML = nf(r.durationDays) + " <small>days</small>";
-      el("t-dur-sub").textContent = "\u2248 " + weeksText(r.durationDays) + " \u00b7 " + nf(r.samplePerVariant) + " users per variant";
+      el("t-dur").innerHTML = nf(r.durationDays) + " <small>" + unit("day", 2) + "</small>";
+      el("t-dur-sub").textContent = t("tile.dur.sub", { weeks: weeksText(r.durationDays), n: nf(r.samplePerVariant) });
       el("t-dur-sub").className = "sub";
-      var rounded = r.durationDays !== r.rawDays ? " Raw " + nf(r.rawDays) + " d rounded up to a multiple of " + v.bizCycle + " d." : "";
-      el("t-dur-fine").innerHTML = "Two-sided test for two proportions: \u03b1 = 0.05, power = 80%, 50/50 split. Baseline " + nf(v.baseline, 2) + "% &rarr; " + nf(r.p2 * 100, 2) + "% (" + nf(v.uplift, 2) + "% relative MDE). Daily traffic " + nf(v.weekly / 7, 0) + " split across two variants." + rounded;
+      var rounded = r.durationDays !== r.rawDays ? t("tile.dur.rounded", { raw: nf(r.rawDays), bc: v.bizCycle }) : "";
+      el("t-dur-fine").innerHTML = t("tile.dur.fine", { b: nf(v.baseline, 2), p2: nf(r.p2 * 100, 2), u: nf(v.uplift, 2), d: nf(v.weekly / 7, 0), rounded: rounded });
     }
 
     renderBenefits(v, r);
@@ -591,31 +928,25 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
     var validated = Math.floor((2 * r.completedExperiments * v.winRate) / 100 + 1e-9);
     var avoided = Math.floor(wins + 1e-9);
     var items = [
-      { n: validated, t: "Validated learnings",
-        d: "Experiments reaching statistical significance, whether they win or lose.",
-        f: "round down(2 \u00d7 " + count(wins) + " winning experiments)" },
-      { n: avoided, t: "Negative experiences not shipped",
-        d: "Changes that would have hurt the metric, caught before shipping.",
-        f: "round down(" + count(wins) + " winning experiments)" },
-      { n: r.perCycleAccepted * v.iterations, t: "Total accepted opportunities",
-        d: "Opportunities your team accepts to work on across all iterations.",
-        f: r.perCycleAccepted + " per cycle \u00d7 " + v.iterations + " " + plural(v.iterations, "iteration") }
+      { n: validated, k: "validated", p: { n: wins, w: count(wins) } },
+      { n: avoided, k: "avoided", p: { n: wins, w: count(wins) } },
+      { n: r.perCycleAccepted * v.iterations, k: "accepted", p: { n: v.iterations, a: r.perCycleAccepted, k: v.iterations } }
     ];
     el("benefits").innerHTML = items.map(function (it) {
-      return '<div class="benefit"><div class="n">' + count(it.n) + '</div><div class="t">' + it.t + '</div><div class="d">' + it.d + '</div><div class="f">' + it.f + "</div></div>";
+      return '<div class="benefit"><div class="n">' + count(it.n) + '</div><div class="t">' + t("benefit." + it.k + ".t") + '</div><div class="d">' + t("benefit." + it.k + ".d") + '</div><div class="f">' + t("benefit." + it.k + ".f", it.p) + "</div></div>";
     }).join("");
   }
 
   function renderFunnel(v, r) {
     var N = v.iterations;
     el("funnel").innerHTML =
-      '<div class="fstep"><div class="n">' + nf(r.perCycleOpps) + '</div><div class="t">Opportunities</div><div class="d">uncovered by Wave each cycle</div></div>' +
+      '<div class="fstep"><div class="n">' + nf(r.perCycleOpps) + '</div><div class="t">' + t("funnel.opps") + '</div><div class="d">' + t("funnel.oppsD") + '</div></div>' +
       '<div class="farrow">&rarr;</div>' +
-      '<div class="fstep"><div class="n">' + nf(r.perCycleAccepted) + '</div><div class="t">Accepted</div><div class="d">round up(' + nf(r.perCycleOpps) + ' \u00d7 ' + v.accPct + '%)</div></div>' +
+      '<div class="fstep"><div class="n">' + nf(r.perCycleAccepted) + '</div><div class="t">' + t("funnel.acc") + '</div><div class="d">' + t("funnel.accD", { a: nf(r.perCycleOpps), p: v.accPct }) + '</div></div>' +
       '<div class="farrow">&rarr;</div>' +
-      '<div class="fstep"><div class="n">' + nf(r.perCycleExperiments) + '</div><div class="t">Experiments</div><div class="d">round up(' + nf(r.perCycleAccepted) + ' \u00d7 ' + v.expPct + '%)</div></div>' +
+      '<div class="fstep"><div class="n">' + nf(r.perCycleExperiments) + '</div><div class="t">' + t("funnel.exp") + '</div><div class="d">' + t("funnel.expD", { a: nf(r.perCycleAccepted), p: v.expPct }) + '</div></div>' +
       '<div class="farrow">=</div>' +
-      '<div class="fmult"><div class="n">' + nf(r.totalExperiments) + '</div><div class="t">Total over ' + N + ' ' + plural(N, "iteration") + '</div><div class="d">' + r.perCycleExperiments + ' \u00d7 ' + N + '</div></div>';
+      '<div class="fmult"><div class="n">' + nf(r.totalExperiments) + '</div><div class="t">' + t("funnel.total", { n: N, k: N }) + '</div><div class="d">' + r.perCycleExperiments + ' \u00d7 ' + N + '</div></div>';
   }
 
   function renderWarnings(v, r) {
@@ -625,47 +956,53 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
 
     FIELDS.forEach(function (f) {
       var info = clampInfo(f, el(f.id).value);
-      if (info.issue) add("warning", "<b>" + esc(f.label) + ":</b> " + esc(info.issue));
+      if (info.issue) add("warning", t("warn.field", { label: t("f." + f.id + ".label"), msg: issueText(info.issue) }));
     });
 
     if (T === 0) {
-      add("danger", "<b>No experiments are planned.</b> With these funnel settings each cycle produces " + r.perCycleAccepted + " accepted " + plural(r.perCycleAccepted, "opportunity", "opportunities") + " and 0 experiments, so there is no measurable impact.", "Increase opportunities uncovered, the accepted share, or the share implemented as experiments.");
+      add("danger", t("warn.noExp", { n: r.perCycleAccepted, acc: r.perCycleAccepted }), t("warn.noExp.sm"));
     }
 
     if (r.durationProblem) {
-      add("danger", "<b>Experiment duration cannot be calculated.</b> " + esc(r.durationProblem), "No experiment is counted as completing within the PoC until this is fixed.");
+      add("danger", t("warn.noDur", { problem: t(r.durationProblem) }), t("warn.noDur.sm"));
     } else if (T > 0) {
       var D = r.durationDays, c = r.cycleDays, missing = N - r.completedIters;
       var ratio = D / c;
       if (r.completedIters === N) {
-        add("ok", "<b>All " + T + " planned experiments finish before the PoC ends.</b>", "Last experiment ends on " + dayLabel(r.iters[N - 1].expEnd) + " of " + nf(r.pocDays) + ".");
+        add("ok", t("warn.allOk", { n: T, total: T }), t("warn.allOk.sm", { day: dayLabel(r.iters[N - 1].expEnd), poc: nf(r.pocDays) }));
       } else {
         var lead = r.completedExperiments === 0
-          ? "<b>None of the " + T + " planned experiments will finish within the PoC.</b>"
-          : "<b>Only " + r.completedExperiments + " of " + T + " planned experiments will finish within the PoC.</b>";
-        var why = "Each experiment needs " + nf(D) + " days (" + weeksText(D) + ")" + (D > c ? ", which is " + nf(ratio, 1) + "\u00d7 the " + nf(c, 1) + "-day iteration cycle" : "") + ". ";
+          ? t("warn.none", { total: T })
+          : t("warn.some", { done: r.completedExperiments, total: T });
         var firstLate = r.iters.filter(function (x) { return !x.done; })[0];
-        why += (missing === N ? "Experiments from all " + N + " iterations" : (missing === 1 ? "Experiments from the last iteration" : "Experiments from the last " + missing + " iterations")) +
-          " end after PoC end (day " + nf(r.pocDays) + ")" + (missing === N && N === 1 ? ", ending on day " + nf(firstLate.expEnd) : "") + ", so their results won't be ready.";
+        var who = missing === N
+          ? (N === 1 ? t("warn.who.all", { n: 1, k: 1 }) : t("warn.who.all", { n: N, k: N }))
+          : (missing === 1 ? t("warn.who.last", { n: 1, k: 1 }) : t("warn.who.last", { n: missing, k: missing }));
+        if (LANG === "ja") who = missing === N ? (N === 1 ? t("warn.who.only") : t("warn.who.all", { k: N })) : (missing === 1 ? t("warn.who.last1") : t("warn.who.last", { k: missing }));
+        var why = t("warn.why", {
+          D: nf(D), weeks: weeksText(D),
+          ratioPart: D > c ? t("warn.why.ratio", { ratio: nf(ratio, 1), c: nf(c, 1) }) : "",
+          who: who, poc: nf(r.pocDays),
+          endPart: missing === N && N === 1 ? t("warn.why.end", { end: nf(firstLate.expEnd) }) : ""
+        });
         add("danger", lead, why);
       }
       if (r.completedIters < N) {
         var overrun = Math.max.apply(null, r.iters.map(function (x) { return x.expEnd - r.pocDays; }));
         if (overrun > 0) {
-          add("info", "<b>To complete every experiment</b>, the PoC would need to run until about day " + nf(r.iters[N - 1].expEnd, 1) + " (" + weeksText(r.iters[N - 1].expEnd) + ", " + nf(r.iters[N - 1].expEnd - r.pocDays, 1) + " days beyond the current end).",
-            "Or reduce duration with more traffic, a higher baseline, or a larger expected uplift.");
+          add("info", t("warn.extend", { d: nf(r.iters[N - 1].expEnd, 1), weeks: weeksText(r.iters[N - 1].expEnd), x: nf(r.iters[N - 1].expEnd - r.pocDays, 1) }), t("warn.extend.sm"));
         }
       }
       if (D > 0 && v.implDays > c && N > 1) {
-        add("warning", "<b>Implementation (" + v.implDays + " days) is longer than the iteration cycle (" + nf(c, 1) + " days).</b>", "Experiments start after the next Wave iteration has already begun.");
+        add("warning", t("warn.implLong", { n: v.implDays, c: nf(c, 1) }), t("warn.implLong.sm"));
       }
     }
 
     if (v.opps > 0 && r.perCycleAccepted === 0) {
-      add("warning", "<b>0 opportunities accepted per cycle.</b> Raise the accepted share to move opportunities into the funnel.");
+      add("warning", t("warn.zeroAcc"));
     }
 
-    if (!items.length) add("ok", "<b>No issues found.</b>");
+    if (!items.length) add("ok", t("warn.noIssues"));
     var order = { danger: 0, warning: 1, info: 2, ok: 3 };
     items.sort(function (a, b) { return order[a.level] - order[b.level]; });
     var icons = { danger: "!", warning: "!", info: "i", ok: "\u2713" };
@@ -675,7 +1012,6 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
   }
 
   function renderTimeline(v, r) {
-    var N = v.iterations;
     var pocD = r.pocDays;
     var maxEnd = pocD;
     r.iters.forEach(function (it) {
@@ -691,31 +1027,31 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
 
     function p(d) { return (Math.max(0, Math.min(d, domain)) / domain) * 100; }
 
-    var h = '<div class="tl-axis"><div class="axis-label">Week</div><div class="track">';
+    var h = '<div class="tl-axis"><div class="axis-label">' + t("tl.week") + '</div><div class="track">';
     for (var w = 0; w <= weeksTotal; w += step) {
       h += '<span class="tick-label' + (w === 0 ? " first" : "") + '" style="left:' + p(w * 7) + '%">' + w + "</span>";
     }
     h += "</div></div>";
 
     var rows = "";
-    var BASE = "Experiment implementation + run time";
-    var WAVE = "Wave Investigation";
+    var BASE = t("tl.base");
+    var WAVE = t("tl.wave");
     r.iters.forEach(function (it) {
-      var label = '<div class="rowlabel"><div class="rl-head">Iteration ' + it.index + '</div><div class="rl-sub rl-wave">' + WAVE + '</div><div class="rl-sub rl-exp">' + BASE + "</div></div>";
+      var label = '<div class="rowlabel"><div class="rl-head">' + t("tl.iteration", { n: it.index }) + '</div><div class="rl-sub rl-wave">' + WAVE + '</div><div class="rl-sub rl-exp">' + BASE + "</div></div>";
       var track = '<div class="track">';
 
-      var waveTitle = WAVE + ": " + dayLabel(it.start) + " to " + dayLabel(it.waveEnd);
+      var waveTitle = t("tl.waveTitle", { wave: WAVE, a: dayLabel(it.start), b: dayLabel(it.waveEnd) });
       if (it.start >= domain) {
-        track += '<div class="note" style="top:32px;right:0">Starts ' + dayLabel(it.start) + " (beyond chart)</div>";
+        track += '<div class="note" style="top:32px;right:0">' + t("tl.starts", { a: dayLabel(it.start) }) + "</div>";
       } else {
         var wl = p(it.start), ww = p(Math.min(it.waveEnd, domain)) - wl;
         track += '<div class="seg wave" style="left:' + wl + "%;width:" + Math.max(ww, 0.4) + "%;border-radius:8px" + (it.waveEnd > domain ? ";border-top-right-radius:0;border-bottom-right-radius:0" : "") + '" title="' + esc(waveTitle) + '"></div>';
       }
 
       if (r.perCycleExperiments === 0) {
-        track += '<div class="note" style="top:66px;left:' + p(it.start) + '%">No experiments this cycle</div>';
+        track += '<div class="note" style="top:66px;left:' + p(it.start) + '%">' + t("tl.noExp") + "</div>";
       } else if (it.start >= domain) {
-        track += '<div class="note" style="top:66px;right:0">Starts ' + dayLabel(it.start) + " (beyond chart)</div>";
+        track += '<div class="note" style="top:66px;right:0">' + t("tl.starts", { a: dayLabel(it.start) }) + "</div>";
       } else {
         var pieces = [];
         var add = function (kind, s0, e0) {
@@ -728,14 +1064,18 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
         pieces = pieces.filter(function (x) { return x.s < domain; });
         var lastIdx = pieces.length - 1;
         var late = it.expEnd != null && !it.done;
-        var title = BASE + ": " + dayLabel(it.start) + " to " + (it.expEnd == null ? "?" : dayLabel(it.expEnd)) + " (implementation " + v.implDays + " d, then run " + (r.durationDays == null ? "?" : r.durationDays + " d") + ")" + (late ? ". Ends after PoC end (day " + nf(pocD) + ")" : "");
+        var title = t("tl.baseTitle", {
+          base: BASE, a: dayLabel(it.start), b: it.expEnd == null ? "?" : dayLabel(it.expEnd),
+          i: v.implDays, r: r.durationDays == null ? "?" : r.durationDays,
+          late: late ? t("tl.baseTitle.late", { poc: nf(pocD) }) : ""
+        });
         pieces.forEach(function (x, i) {
           var l = p(x.s), wd = p(Math.min(x.e, domain)) - l;
           var capR = i === lastIdx && x.e <= domain ? "8px" : "0";
           var capL = i === 0 ? "8px" : "0";
           track += '<div class="seg ' + x.k + '" style="left:' + l + "%;width:" + Math.max(wd, 0.4) + "%;border-radius:" + capL + " " + capR + " " + capR + " " + capL + '" title="' + esc(title) + '"></div>';
         });
-        if (it.expEnd == null) track += '<div class="note" style="top:66px;left:calc(' + p(it.expStart) + '% + 10px)">Duration unknown</div>';
+        if (it.expEnd == null) track += '<div class="note" style="top:66px;left:calc(' + p(it.expStart) + '% + 10px)">' + t("tl.durUnknown") + "</div>";
       }
       track += "</div>";
       rows += '<div class="tl-row">' + label + track + "</div>";
@@ -744,13 +1084,12 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
     var plot = '<div class="plot">';
     if (domain > pocD) plot += '<div class="post-poc" style="width:' + (100 - p(pocD)) + '%"></div>';
     for (var g = 0; g <= weeksTotal; g += step) plot += '<div class="gridline" style="left:' + p(g * 7) + '%"></div>';
-    plot += '<div class="poc-line" style="left:' + p(pocD) + '%"><span class="poc-flag" style="top:2px' + (p(pocD) > 92 ? ";transform:translateX(-100%)" : "") + '">PoC end &middot; day ' + nf(pocD) + "</span></div></div>";
+    plot += '<div class="poc-line" style="left:' + p(pocD) + '%"><span class="poc-flag" style="top:2px' + (p(pocD) > 92 ? ";transform:translateX(-100%)" : "") + '">' + t("tl.pocFlag", { v: dayLabel(pocD) }) + "</span></div></div>";
 
     el("timeline").innerHTML = h + rows + plot;
 
-    var note = "Chart spans " + weeksText(domain) + " (" + nf(domain) + " days).";
-    var truncated = maxEnd > domain;
-    if (truncated) note += " Some bars continue past the right edge; hover a bar for exact dates.";
+    var note = t("tl.note", { weeks: weeksText(domain), d: nf(domain) });
+    if (maxEnd > domain) note += t("tl.note.clip");
     el("tl-note").textContent = note;
   }
 
@@ -759,14 +1098,39 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
     render();
   }
 
+  function storedLang() {
+    try { return window.localStorage.getItem("wavePocLang"); } catch (e) { return null; }
+  }
+  function saveLang(l) {
+    try { window.localStorage.setItem("wavePocLang", l); } catch (e) { /* storage unavailable (e.g. file:// in some browsers) */ }
+  }
+  function initialLang() {
+    var q = null;
+    try { q = new URLSearchParams(window.location.search).get("lang"); } catch (e) { /* ignore */ }
+    if (q && STR[q.toLowerCase()]) return q.toLowerCase();
+    var s = storedLang();
+    return s && STR[s] ? s : "en";
+  }
+  function setLang(l, persist) {
+    if (!STR[l]) return;
+    LANG = l;
+    if (persist) saveLang(l);
+    applyStatic();
+    render();
+  }
+
   buildInputs();
   document.addEventListener("input", function (e) {
     if (e.target && e.target.closest && e.target.closest("#inputs")) render();
   });
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest && e.target.closest(".lang-btn");
+    if (b) setLang(b.getAttribute("data-lang"), true);
+  });
   el("reset").addEventListener("click", reset);
+  LANG = initialLang();
+  applyStatic();
   render();
-
-  window.__waveCalc = { compute: compute, sampleSizePerVariant: sampleSizePerVariant };
 })();
 </script>
 </body>
