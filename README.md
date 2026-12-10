@@ -8,7 +8,7 @@ Inputs are sanitised first: blank or non-numeric values fall back to the field m
 
 | Output | Formula |
 | --- | --- |
-| Iteration cycle (weeks) | `ceil(PoC weeks / (iterations - 1))`; if iterations = 1, equals the PoC length. Days = weeks x 7. |
+| Iteration cycle (weeks) | `ceil(PoC weeks / iterations)`, so 12 weeks / 12 iterations = 1 week and 12 / 5 = 3 weeks; 1 iteration = the PoC length. Days = weeks x 7. |
 | Accepted per cycle | `ceil(opportunities x accepted% / 100)` |
 | Experiments per cycle | `ceil(accepted x implemented% / 100)` |
 | Total experiments | `experiments per cycle x iterations` |
@@ -21,23 +21,21 @@ Sample-size assumptions: two-sided z-test for two proportions, alpha = 0.05 (`z 
 
 ## Timeline and "completes within PoC"
 
-- Iteration `i` (1-based) starts on day `(i - 1) x cycle days`. Its experiment round starts at `start + implementation days` and ends `experiment duration` days later.
+- Iteration `k` (1-based) starts on day `(k - 1) x cycle days`. Its experiment round starts at `start + implementation days` and ends `experiment duration` days later.
 - An iteration's experiments count as completed only if the end day is `<=` PoC length in days. Experiments of one iteration are assumed to run in parallel and to each have access to the full weekly traffic.
 - The headline uplift uses only completed experiments; the "if all planned experiments complete" figure uses the total.
-- Because iterations are spaced `ceil(PoC / (N - 1))` apart starting from day 0, the final iteration starts at or after the PoC end whenever N > 1, so its experiments can never complete inside the PoC. The page flags this explicitly rather than hiding it.
+- Rounding the cycle up to whole weeks means that with many iterations relative to PoC weeks (for example 20 iterations in 12 weeks gives 1-week cycles), later iterations can start after the PoC ends. Their experiments are then reported as not completing.
 
 ## Verification with the defaults
 
-PoC 6 weeks, 3 iterations, 8 opportunities, 30% accepted, 50% implemented, 3 days to implement, 10,000 users/week, 10% baseline, 7-day business cycle, 4% relative uplift, 20% win rate, 50% conservative factor:
+PoC 12 weeks, 3 iterations, 8 opportunities, 30% accepted, 50% implemented, 3 days to implement, 40,000 users/week, 10% baseline, 7-day business cycle, 4% relative uplift, 20% win rate, 50% conservative factor:
 
-- Cycle = `ceil(6 / 2)` = 3 weeks = 21 days
+- Cycle = `ceil(12 / 3)` = 4 weeks = 28 days; iterations start on days 0, 28 and 56
 - Accepted = `ceil(8 x 0.30)` = `ceil(2.4)` = 3; experiments per cycle = `ceil(3 x 0.50)` = `ceil(1.5)` = 2; total = 6
 - p1 = 0.10, p2 = 0.104: `n` = 89,864.56, rounded up to **89,865 per variant** (179,730 total)
-- Daily traffic = 10,000 / 7 = 1,428.57; `179,730 / 1,428.57` = 125.8, rounded up to 126 days, which is already a multiple of 7, so **duration = 126 days (18 weeks)**
-- Iteration experiment ends: day 129, 150, 171, all after PoC end (day 42), so 0 of 6 experiments complete and the headline uplift is 0%
-- If all completed: `6 x 0.20 x 4% x 0.5` = **2.4%** relative uplift (10% to 10.24%)
-
-With 200,000 users/week and a 10% expected uplift, the duration drops to 7 days and 4 of 6 experiments complete (4% headline, 6% if all completed).
+- Daily traffic = 40,000 / 7 = 5,714.29; `179,730 / 5,714.29` = 31.5, rounded up to 32 days, then up to the next multiple of 7: **duration = 35 days**
+- Experiment windows: days 3 to 38, 31 to 66, and 59 to 94. PoC ends on day 84, so iterations 1 and 2 finish and iteration 3 does not: **4 of 6 experiments complete**
+- Headline uplift: `4 x 0.20 x 4% x 0.5` = **1.6%**; if all 6 completed: `6 x 0.20 x 4% x 0.5` = **2.4%** relative uplift (10% to 10.24%)
 
 ## Assumptions and limits
 

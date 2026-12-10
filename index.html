@@ -274,7 +274,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
           <div class="label">Wave iteration cycle</div>
           <div class="value" id="t-cycle">&ndash;</div>
           <div class="sub" id="t-cycle-sub"></div>
-          <p class="hint">Time between Wave iterations, so the last one still lands inside the PoC.</p>
+          <p class="hint">PoC length split evenly across the iterations, rounded up to whole weeks. Iteration k starts at (k &minus; 1) &times; cycle.</p>
           <p class="fine" id="t-cycle-formula"></p>
         </div>
         <div class="tile">
@@ -341,7 +341,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
 
   var GROUPS = [
     { title: "PoC setup", fields: [
-      { id: "pocWeeks", label: "PoC length", unit: "weeks", def: 6, min: 1, max: 520, step: 1, int: true,
+      { id: "pocWeeks", label: "PoC length", unit: "weeks", def: 12, min: 1, max: 520, step: 1, int: true,
         help: "Total duration of the proof-of-concept, from kickoff to readout." },
       { id: "iterations", label: "Number of Wave iterations", unit: "", def: 3, min: 1, max: 100, step: 1, int: true,
         help: "How many times Wave surfaces a fresh batch of opportunities during the PoC (minimum 1)." }
@@ -357,7 +357,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
         help: "Build and ship time between an iteration starting and its experiments going live." }
     ]},
     { title: "Traffic & metric", fields: [
-      { id: "weekly", label: "Weekly traffic through the app", unit: "users", def: 10000, min: 0, max: 1e9, step: 100, int: true,
+      { id: "weekly", label: "Weekly traffic through the app", unit: "users", def: 40000, min: 0, max: 1e9, step: 100, int: true,
         help: "Users per week who reach the part of the product being tested." },
       { id: "baseline", label: "Baseline conversion rate of key metric", unit: "%", def: 10, min: 0, max: 100, step: 0.1,
         help: "Current conversion rate of the metric your experiments target." },
@@ -402,7 +402,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
     var r = {};
     var N = v.iterations;
     r.pocDays = v.pocWeeks * 7;
-    r.cycleWeeks = N <= 1 ? v.pocWeeks : Math.ceil(v.pocWeeks / (N - 1));
+    r.cycleWeeks = Math.ceil(v.pocWeeks / N);
     r.cycleDays = r.cycleWeeks * 7;
 
     r.perCycleOpps = v.opps;
@@ -530,9 +530,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
 
     el("t-cycle").innerHTML = r.cycleWeeks + " <small>" + plural(r.cycleWeeks, "week") + "</small>";
     el("t-cycle-sub").textContent = "= " + nf(r.cycleDays) + " days";
-    el("t-cycle-formula").innerHTML = N <= 1
-      ? "1 iteration &rarr; cycle = PoC length (" + v.pocWeeks + " wk)"
-      : "<code>ceil(" + v.pocWeeks + " / (" + N + " &minus; 1))</code> = " + r.cycleWeeks + " wk. With 1 iteration it equals the PoC length.";
+    el("t-cycle-formula").innerHTML = "<code>ceil(" + v.pocWeeks + " / " + N + ")</code> = " + r.cycleWeeks + " wk. Formula: ceil(PoC weeks / iterations).";
 
     el("t-exp").innerHTML = nf(T) + " <small>" + plural(T, "experiment") + "</small>";
     var sub = el("t-exp-sub");
@@ -605,11 +603,6 @@ input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset
         add("danger", lead, why);
       }
       if (r.completedIters < N) {
-        var lastIt = r.iters[N - 1];
-        if (N > 1 && lastIt.start >= r.pocDays) {
-          add("warning", "<b>The last iteration starts on " + dayLabel(lastIt.start) + ", at or after PoC end (day " + nf(r.pocDays) + ").</b>",
-            "Iterations are spaced evenly from day 0, so the final iteration lands on the PoC boundary; its experiments can only finish if the PoC is extended.");
-        }
         var overrun = Math.max.apply(null, r.iters.map(function (x) { return x.expEnd - r.pocDays; }));
         if (overrun > 0) {
           add("info", "<b>To complete every experiment</b>, the PoC would need to run until about day " + nf(r.iters[N - 1].expEnd) + " (" + weeksText(r.iters[N - 1].expEnd) + ", " + nf(r.iters[N - 1].expEnd - r.pocDays) + " days beyond the current end).",
